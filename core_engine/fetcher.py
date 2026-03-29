@@ -1,0 +1,36 @@
+import yfinance as yf
+import pandas as pd
+from datetime import datetime, timedelta
+
+def fetch_ihsg_data():
+    """
+    Mengambil data harian dan 5-menit IHSG untuk kalkulasi indikator
+    """
+    try:
+        # Menarik data harian selama 3 bulan
+        daily_df = yf.download('^JKSE', period='3mo', interval='1d', progress=False)
+        
+        # Menarik data intraday (5 menit) hari ini atau yang tersegar
+        intraday_df = yf.download('^JKSE', period='5d', interval='5m', progress=False)
+        
+        # Jika multi-index karena versi yfinance baru, bersihkan
+        if isinstance(daily_df.columns, pd.MultiIndex):
+            daily_df.columns = daily_df.columns.droplevel(1)
+        if isinstance(intraday_df.columns, pd.MultiIndex):
+            intraday_df.columns = intraday_df.columns.droplevel(1)
+
+        # Hapus volume nol
+        daily_df = daily_df[daily_df['Volume'] > 0]
+        intraday_df = intraday_df[intraday_df['Volume'] > 0]
+        
+        # Forward fill untuk data hilang kecil
+        daily_df = daily_df.ffill()
+        
+        if len(daily_df) < 50:
+            raise ValueError("Data historis tidak mencukupi untuk menghitung MA50")
+
+        return daily_df, intraday_df
+
+    except Exception as e:
+        print(f"Error fetching data: {e}")
+        return None, None
