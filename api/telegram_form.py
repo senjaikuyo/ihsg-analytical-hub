@@ -17,11 +17,12 @@ _masuk = {}  # nomor dan hash kode, hanya selama proses masuk
 
 PESAN = {
     "ApiIdInvalidError": "api_id atau api_hash salah.",
-    "PhoneNumberInvalidError": "Nomor telepon tidak dikenal. Pakai format +62.",
+    "PhoneNumberInvalidError": "Telegram menolak nomor ini sebagai nomor tidak sah (PHONE_NUMBER_INVALID). Formatnya sudah diterima form; cek digit yang lebih atau kurang dengan nomor di profil Telegram-mu.",
     "PhoneCodeInvalidError": "Kode salah.",
     "PhoneCodeExpiredError": "Kode sudah kedaluwarsa. Minta kode baru.",
     "PasswordHashInvalidError": "Kata sandi salah.",
-    "FloodWaitError": "Terlalu sering mencoba. Telegram meminta menunggu dulu.",
+    "PhoneNumberBannedError": "Nomor ini diblokir Telegram.",
+    "PhoneNumberFloodError": "Nomor ini terlalu sering diminta kodenya. Coba lagi besok.",
 }
 
 
@@ -68,6 +69,8 @@ def dengan_klien(kerja):
         except Exception as e:  # hanya nama galat: isinya bisa memuat nomor atau kode
             nama = type(e).__name__
             print(f"telegram: {nama}")
+            if nama == "FloodWaitError":
+                raise Tolak(f"Terlalu sering mencoba. Telegram meminta menunggu {e.seconds // 60 + 1} menit.", 429)
             raise Tolak(PESAN.get(nama, f"Telegram menolak ({nama})."), 502)
 
 
