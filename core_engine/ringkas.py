@@ -1,9 +1,14 @@
 """Ringkasan satu saham dari data harian yfinance: dipakai screener dan pantauan."""
+import logging
+
 import pandas as pd
 import yfinance as yf
 
 from core_engine.indicators import append_indicators
 from core_engine.strategy import analyze_strategy
+
+# Saham yang sudah delisting selalu gagal; tidak perlu membanjiri log tiap sinkron.
+logging.getLogger("yfinance").setLevel(logging.CRITICAL)
 
 
 def unduh_harian(kode, period="6mo"):

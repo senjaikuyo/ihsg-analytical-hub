@@ -6,7 +6,11 @@ Hasil: public/data/asing.js (dibaca halaman asing.html). Hanya butuh Python dan 
 import csv
 import json
 import subprocess
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from core_engine.tulis import tulis_aman  # noqa: E402
 
 AKAR = Path(__file__).resolve().parent.parent
 REPO = "https://github.com/risan/saham-id.git"
@@ -75,9 +79,12 @@ def olah():
     return {"tanggal": tanggal[-1], "saham": saham}
 
 
-if __name__ == "__main__":
+def perbarui():
     unduh()
     hasil = olah()
-    HASIL.parent.mkdir(parents=True, exist_ok=True)
-    HASIL.write_text("window.ASING = " + json.dumps(hasil, separators=(",", ":")) + ";\n", encoding="utf-8")
-    print(f"{len(hasil['saham'])} saham, data sampai {hasil['tanggal']}")
+    tulis_aman(HASIL, "window.ASING = " + json.dumps(hasil, separators=(",", ":")) + ";\n")
+    print(f"asing: {len(hasil['saham'])} saham, data sampai {hasil['tanggal']}", flush=True)
+
+
+if __name__ == "__main__":
+    perbarui()

@@ -2,43 +2,79 @@
 
     .venv\\Scripts\\python scripts/ambil_screener.py
 Hasil: public/data/screener.js. Daftar emiten dan sektor dari risan/saham-id.
+jalankan.py memanggil ini sendiri secara berkala.
 """
 import json
 import sys
+from collections import Counter
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+
+import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from core_engine import riwayat  # noqa: E402
 from core_engine.ringkas import ringkas, unduh_harian  # noqa: E402
+from core_engine.tulis import tulis_aman  # noqa: E402
 from scripts.ambil_asing import AKAR, SALINAN, baca, unduh  # noqa: E402
 
 HASIL = AKAR / "public" / "data" / "screener.js"
 KELOMPOK = 150
+WIB = timezone(timedelta(hours=7))
 
 
-def main():
-    unduh()
-    emiten = {e["code"]: e for e in baca(SALINAN / "data" / "idx" / "stocks.csv") if e["status"] == "active"}
+def daftar_emiten():
+    berkas = SALINAN / "data" / "idx" / "stocks.csv"
+    if not berkas.exists():
+        unduh()
+    return {e["code"]: e for e in baca(berkas) if e["status"] == "active"}
+
+
+def gabung(lama, baru):
+    df = pd.concat([lama, baru])
+    return df[~df.index.duplicated(keep="last")].sort_index()
+
+
+def perbarui(penuh=True):
+    """penuh: ambil 3 tahun. Ringan: ambil 5 hari lalu gabung ke riwayat tersimpan."""
+    emiten = daftar_emiten()
     kode = sorted(emiten)
-    saham, mentah = [], {}
+    lama = riwayat.baca()
+    penuh = penuh or lama is None
+    mentah = {} if penuh else {k: df for k, (_, df) in lama["saham"].items()}
+    masuk = 0
     for i in range(0, len(kode), KELOMPOK):
-        for k, df in unduh_harian(kode[i:i + KELOMPOK], period="3y").items():
-            mentah[k] = df[["Open", "High", "Low", "Close", "Volume"]]
-            saham.append({"kode": k, "nama": emiten[k]["name"], "sektor": emiten[k]["sector"], **ringkas(df)})
-        print(f"{min(i + KELOMPOK, len(kode))}/{len(kode)}", flush=True)
-    if not saham:
-        raise SystemExit("Tidak ada data dari Yahoo Finance; file lama dibiarkan.")
-    terakhir = max(s["tanggal"] for s in saham)
-    aktif = sorted((s for s in saham if s.pop("tanggal") == terakhir), key=lambda s: s["kode"])
-    if len(aktif) < len(saham) // 2:
-        raise SystemExit(f"Hanya {len(aktif)} dari {len(saham)} saham punya data {terakhir}; file lama dibiarkan.")
-    riwayat.simpan(terakhir, {s["kode"]: (s["nama"], mentah[s["kode"]]) for s in aktif})
-    HASIL.parent.mkdir(parents=True, exist_ok=True)
-    HASIL.write_text("window.SCREENER = " + json.dumps({"tanggal": terakhir, "saham": aktif}, separators=(",", ":")) + ";\n",
-                     encoding="utf-8")
-    print(f"{len(aktif)} saham diperdagangkan pada {terakhir}; {len(kode) - len(aktif)} tanpa data di sesi itu")
+        for k, df in unduh_harian(kode[i:i + KELOMPOK], period="3y" if penuh else "5d").items():
+            df = df[["Open", "High", "Low", "Close", "Volume"]]
+            mentah[k] = df if penuh or k not in mentah else gabung(mentah[k], df)
+            masuk += 1
+    if masuk < len(kode) // 2:
+        raise RuntimeError(f"Yahoo hanya memberi {masuk} dari {len(kode)} saham; data lama dibiarkan.")
+
+    sekarang = datetime.now(WIB)
+    akhir = {k: df.index[-1].strftime("%Y-%m-%d") for k, df in mentah.items() if k in emiten}
+    hitung = Counter(akhir.values())
+    terakhir = max(hitung)
+    batas = terakhir
+    # Saat bursa masih jalan, saham yang belum ditransaksikan hari ini tetap ditampilkan.
+    berjalan = terakhir == sekarang.strftime("%Y-%m-%d") and sekarang.strftime("%H:%M") < "16:30"
+    if berjalan or hitung[terakhir] < len(akhir) // 2:
+        batas = max((t for t in hitung if t < terakhir), key=hitung.get, default=terakhir)
+    aktif = sorted(k for k, t in akhir.items() if t >= batas)
+
+    saham = []
+    for k in aktif:
+        s = {"kode": k, "nama": emiten[k]["name"], "sektor": emiten[k]["sector"], **ringkas(mentah[k])}
+        del s["tanggal"]
+        saham.append(s)
+    cap = sekarang.isoformat(timespec="seconds")
+    riwayat.simpan({"tanggal": terakhir, "diperbarui": cap, "penuh": cap if penuh else lama["penuh"],
+                    "aktif": set(aktif), "saham": {k: (emiten[k]["name"], df) for k, df in mentah.items() if k in emiten}})
+    tulis_aman(HASIL, "window.SCREENER = " + json.dumps(
+        {"tanggal": terakhir, "diperbarui": cap, "saham": saham}, separators=(",", ":")) + ";\n")
+    print(f"screener: {len(saham)} saham, data {terakhir} ({'penuh' if penuh else 'ringan'})", flush=True)
 
 
 if __name__ == "__main__":
-    main()
+    perbarui()
