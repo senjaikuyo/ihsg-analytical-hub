@@ -1,4 +1,4 @@
-"""Form Telegram di halaman Setelan, dikunci PIN.
+"""Form Telegram di halaman Setelan.
 
 Hanya didaftarkan oleh jalankan.py (server di laptop), tidak ikut ke Vercel.
 api_hash, kode masuk, dan sandi tidak pernah dikirim balik ke halaman atau dicetak.
@@ -6,8 +6,6 @@ api_hash, kode masuk, dan sandi tidak pernah dikirim balik ke halaman atau dicet
 import asyncio
 import json
 import re
-import secrets
-import time
 
 from flask import Blueprint, jsonify, request
 
@@ -15,8 +13,6 @@ from core_engine import sebutan
 
 bp = Blueprint("telegram_form", __name__, url_prefix="/api/v1/telegram")
 
-SALAH_MAKS, KUNCI_DETIK = 5, 15 * 60
-_salah = {"jumlah": 0, "sampai": 0.0}
 _masuk = {}  # nomor dan hash kode, hanya selama proses masuk
 
 PESAN = {
@@ -29,21 +25,6 @@ PESAN = {
 }
 
 
-def pin():
-    """PIN dibuat sekali dan hanya tersimpan di laptop."""
-    berkas = sebutan.AKAR / ".data" / "pin.txt"
-    try:
-        isi = berkas.read_text(encoding="ascii").strip()
-        if isi:
-            return isi
-    except OSError:
-        pass
-    isi = f"{secrets.randbelow(10 ** 6):06d}"
-    berkas.parent.mkdir(exist_ok=True)
-    berkas.write_text(isi, encoding="ascii")
-    return isi
-
-
 class Tolak(Exception):
     def __init__(self, pesan, status=400):
         super().__init__(pesan)
@@ -51,17 +32,14 @@ class Tolak(Exception):
 
 
 def isian():
+    """Tanpa PIN atas pilihan pemilik app. Situs lain di browser tetap ditolak."""
+    asal = request.headers.get("Origin")
+    # Host harus alamat angka atau localhost, agar nama domain orang lain tidak bisa diarahkan ke sini.
+    if not re.fullmatch(r"(localhost|\d+(\.\d+){3})(:\d+)?", request.host) or (asal and asal != request.host_url.rstrip("/")):
+        raise Tolak("Permintaan dari halaman lain ditolak.", 403)
     data = request.get_json(silent=True)
     if not isinstance(data, dict):
         raise Tolak("Permintaan tidak dikenali.")
-    if time.time() < _salah["sampai"]:
-        raise Tolak("Terlalu banyak PIN salah. Coba lagi 15 menit lagi.", 429)
-    if not secrets.compare_digest(str(data.get("pin", "")).encode(), pin().encode()):
-        _salah["jumlah"] += 1
-        if _salah["jumlah"] >= SALAH_MAKS:
-            _salah.update(jumlah=0, sampai=time.time() + KUNCI_DETIK)
-        raise Tolak("PIN salah.", 403)
-    _salah["jumlah"] = 0
     return data
 
 

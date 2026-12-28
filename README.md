@@ -29,8 +29,9 @@ Di Windows cukup klik dua kali `jalankan-hp.bat`.
 ## Paling sering disebut (Telegram)
 
 1. Buat `api_id` dan `api_hash` di https://my.telegram.org, menu API development tools.
-2. Klik dua kali `lihat-pin.bat` di laptop untuk melihat PIN.
-3. Buka halaman Setelan, masukkan PIN, lalu isi kunci, nomor, kode masuk, dan pilih kanal.
+2. Buka halaman Setelan, lalu isi kunci, nomor, kode masuk, dan pilih kanal.
+
+Form ini tanpa PIN: siapa pun di jaringan yang sama bisa memakainya. Jalankan server hanya di WiFi rumah.
 
 Alternatif tanpa browser: isi `.env` (contoh: `.env.example`), lalu klik dua kali `masuk-telegram.bat`.
 

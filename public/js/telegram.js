@@ -1,10 +1,9 @@
-/* Form Telegram di Setelan. PIN hanya disimpan di memori halaman ini. */
+/* Form Telegram di Setelan. */
 (() => {
     const kotak = $('#telegram');
-    let pin = '';
 
     async function kirim(rute, isi = {}) {
-        const res = await fetch(`/api/v1/telegram/${rute}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin, ...isi }) });
+        const res = await fetch(`/api/v1/telegram/${rute}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(isi) });
         const d = await res.json().catch(() => null);
         if (!res.ok || d === null) throw new Error(d?.pesan || 'Form ini hanya jalan lewat server di laptop.');
         return d;
@@ -25,9 +24,6 @@
     }
 
     const isi = (label, nama, atribut = '') => `<label class="isian">${label}<input name="${nama}" required autocomplete="off" ${atribut}></label>`;
-
-    const mintaPin = () => langkah('Dikunci dengan PIN. Lihat PIN di laptop dengan klik dua kali lihat-pin.bat.',
-        isi('PIN', 'pin', 'type="password" inputmode="numeric" maxlength="6"'), 'Buka', async f => { pin = f.get('pin'); await status(); });
 
     async function status() {
         const s = await kirim('status');
@@ -67,5 +63,6 @@
     }
 
     /* Tanpa server laptop (misalnya di Vercel) bagian ini disembunyikan. */
-    fetch('/api/v1/status').then(r => { if (!r.ok) throw new Error(); mintaPin(); }).catch(() => { $('#bagian-telegram').hidden = true; });
+    fetch('/api/v1/status').then(r => { if (!r.ok) throw new Error(); return status(); })
+        .catch(e => { if (e.message) kotak.textContent = e.message; else $('#bagian-telegram').hidden = true; });
 })();
