@@ -210,3 +210,5 @@ pre.rumus{white-space:pre-wrap;font:13px/20px ui-monospace,Consolas,monospace;ma
   .judulpil{display:none}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}@view-transition{navigation:none}}
+.pilih-kanal{max-height:45vh;overflow-y:auto;box-shadow:inset 0 0 0 1px var(--garis);margin-bottom:12px}
+.pilih-kanal input{width:22px;height:22px;flex:none;accent-color:var(--utama)}

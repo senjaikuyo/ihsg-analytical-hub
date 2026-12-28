@@ -84,13 +84,13 @@ def pesan_telegram():
     """(pesan, keterangan). keterangan berisi langkah berikutnya bila Telegram belum siap."""
     kunci = kunci_telegram()
     if not kunci:
-        return [], "Isi TELEGRAM_API_ID dan TELEGRAM_API_HASH di berkas .env di laptop."
+        return [], "Telegram belum disambungkan. Buka halaman Setelan."
     try:
         kanal = json.loads(KANAL.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         kanal = []
     if not kanal:
-        return [], "Jalankan masuk-telegram.bat di laptop untuk masuk dan memilih kanal."
+        return [], "Masuk dan pilih kanal di halaman Setelan."
     with _kunci:
         sekarang = datetime.now(timezone.utc)
         if _simpan["kanal"] == kanal and _simpan["waktu"] and sekarang - _simpan["waktu"] < timedelta(minutes=10):
@@ -101,6 +101,6 @@ def pesan_telegram():
             print(f"telegram: {type(e).__name__}: {e}")
             return [], f"Telegram gagal dibaca ({type(e).__name__}). Dicoba lagi saat halaman dimuat ulang."
         if pesan is None:
-            return [], "Sesi Telegram belum masuk. Jalankan masuk-telegram.bat di laptop."
+            return [], "Sesi Telegram belum masuk. Buka halaman Setelan."
         _simpan.update(waktu=sekarang, kanal=kanal, pesan=pesan)
         return pesan, None
