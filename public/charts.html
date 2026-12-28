@@ -14,11 +14,13 @@
     <main class="halaman">
         <div class="kepala"><h1 class="lt">Grafik</h1><p class="sub" id="diperbarui">Memuat data</p></div>
         <div class="kotak" id="status-data" role="status"></div>
+        <button class="pemilih tekan" id="ganti" aria-haspopup="dialog"></button>
         <div class="kolom">
             <div>
                 <section class="kartu kartu-tv"><div class="tv tinggi" id="grafik"></div></section>
             </div>
-            <div>
+            <div id="panel-saham" hidden></div>
+            <div id="panel-ihsg">
                 <div class="sech"><h2 class="t2">Rata-rata bergerak</h2></div>
                 <div class="grup" id="sma"><div class="baris"><span class="tulang" style="width:100%"></span></div></div>
                 <div class="sech"><h2 class="t2">Momentum dan volume</h2></div>
@@ -27,6 +29,7 @@
         </div>
     </main>
     <script src="js/ui.js"></script>
+    <script src="data/screener.js" onerror="this.remove()"></script>
     <script src="js/pantau.js"></script>
     <script src="js/tv.js"></script>
     <script src="js/contoh.js"></script>
