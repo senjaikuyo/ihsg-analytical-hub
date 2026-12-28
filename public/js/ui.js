@@ -34,7 +34,7 @@ const PASAR = ['index', 'asing', 'global', 'bonds', 'news'];
 
 function pasangKerangka() {
     const id = document.body.dataset.page;
-    const induk = id === 'saham' ? 'screener' : id;
+    const induk = id === 'saham' ? 'screener' : ['ringkasan', 'sektor', 'pola', 'kalender', 'kalkulator'].includes(id) ? 'index' : id;
     const aktif = cocok => (cocok ? ' aria-current="page"' : '');
     const judul = document.body.dataset.judul;
     const tab = [['index', 'index.html', 'pasar', 'Pasar'], ['screener', 'screener.html', 'saring', 'Screener'], ['pantauan', 'pantauan.html', 'bintang', 'Pantauan'], ['charts', 'charts.html', 'grafik', 'Grafik'], ['settings', 'settings.html', 'setelan', 'Setelan']];

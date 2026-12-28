@@ -25,6 +25,7 @@ Di Windows cukup klik dua kali `jalankan-hp.bat`.
 - Detail saham: grafik, fundamental, net asing, bandarmologi (menunggu sumber).
 - Pantauan: daftar saham, peringatan, dan portofolio (tersimpan per perangkat).
 - Grafik, Global, Obligasi, Berita.
+- Ringkasan harian, peta sektor, pola candle, kalender emiten, dan kalkulator posisi (dibuka dari halaman Pasar).
 
 ## Paling sering disebut (Telegram)
 

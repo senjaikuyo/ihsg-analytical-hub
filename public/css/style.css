@@ -220,3 +220,7 @@ pre.rumus{white-space:pre-wrap;font:13px/20px ui-monospace,Consolas,monospace;ma
 .rinci{list-style:none;margin:10px 0 0;padding:0}
 .rinci li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--garis);font-size:13.5px;line-height:18px}
 .rinci b{flex:none;font-weight:600}
+.peta{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.ubin{display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:72px;padding:12px;border-radius:16px;text-align:left;color:var(--tinta);text-decoration:none;overflow-wrap:anywhere}
+.peta.sektor{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.ubin[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--utama)}
