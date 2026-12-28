@@ -15,3 +15,18 @@ Diuji 28 Des 2026, sekitar 23.00 WIB, dengan permintaan HTTP biasa.
   mendeteksi blokir itu dan melaporkannya.
 - HTTP 502 adalah galat server, jadi bisa jadi sementara. Perlu diuji ulang di jam bursa.
   Sebelum berhasil, fitur bandarmologi belum boleh dianggap jalan.
+
+## Riset ulang sumber gratis (28 Des 2026, sekitar 23.30 WIB)
+
+| Sumber | Isi | Akun | Hasil uji |
+|---|---|---|---|
+| [risan/saham-id](https://github.com/risan/saham-id) (CSV publik) | harian per saham termasuk beli/jual asing (lembar), daftar emiten + sektor, dividen, laporan keuangan | tidak perlu | **Bisa.** 991 file harga; contoh 6 saham terisi sampai 23 Des |
+| [Index Alpha](https://indexalpha.id) | broker summary per broker + foreign flow | kunci API (gratis 5 permintaan/hari) | Server menjawab 401 (perlu kunci). Data belum diuji |
+| [Zapi](https://zapi.ink/api/finance/idx) | broker summary 10 teratas + foreign flow | kunci API (600 poin/bulan) | **Diblokir** Cloudflare (403) saat diuji tanpa kunci |
+| IPOT | broker summary 10 teratas | tidak perlu | Masih 502 |
+| [faza-human/idx-momentum](https://github.com/faza-human/idx-momentum) | CSV harian dengan beli/jual asing | tidak perlu | File terbaru di `data/daily` 26 Okt, sudah usang |
+| [nichsedge/idx-bei](https://github.com/nichsedge/idx-bei) | scraper idx.co.id | - | Tidak dipakai: cara kerjanya mengakali Cloudflare |
+| Invezgo, Sectors | API broker summary | berbayar | Tidak diuji |
+
+Catatan saham-id: repo pribadi pihak ketiga yang baru dibuat 20 Des 2026 dan tanpa lisensi,
+jadi bisa berhenti kapan saja. Datanya akhir hari.
