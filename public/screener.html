@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Screener | IHSG Hub</title>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/tema.js"></script>
+</head>
+<body data-page="screener" data-judul="Screener">
+    <main class="halaman">
+        <div class="kepala"><h1 class="lt">Screener</h1><p class="sub" id="diperbarui">Memuat data</p></div>
+        <section class="kartu" id="kosong" hidden><h2 class="t3">Data belum diambil</h2><p class="sub" style="margin-top:6px">Jalankan <b>scripts/ambil_screener.py</b> di folder proyek, lalu muat ulang halaman ini.</p></section>
+        <div id="isi" hidden>
+            <input class="cari" id="cari" type="search" placeholder="Cari kode atau nama" aria-label="Cari saham" autocomplete="off" style="margin-bottom:12px">
+            <details class="grup saringan" id="saringan"><summary>Saringan</summary>
+                <form id="formulir">
+                    <label class="isian">Harga minimal<input id="harga-min" type="number" step="any" inputmode="decimal"></label><label class="isian">Harga maksimal<input id="harga-maks" type="number" step="any" inputmode="decimal"></label>
+                    <label class="isian">Perubahan minimal (%)<input id="persen-min" type="number" step="any" inputmode="decimal"></label><label class="isian">Perubahan maksimal (%)<input id="persen-maks" type="number" step="any" inputmode="decimal"></label>
+                    <label class="isian">RSI minimal<input id="rsi-min" type="number" step="any" inputmode="decimal"></label><label class="isian">RSI maksimal<input id="rsi-maks" type="number" step="any" inputmode="decimal"></label>
+                    <label class="isian">Volume minimal (lot)<input id="volume" type="number" step="any" inputmode="decimal"></label>
+                    <label class="isian">Posisi harga<select id="posisi"><option value="">Semua</option><option value="&gt;sma20">Di atas SMA 20</option><option value="&lt;sma20">Di bawah SMA 20</option><option value="&gt;sma50">Di atas SMA 50</option><option value="&lt;sma50">Di bawah SMA 50</option></select></label>
+                    <label class="isian">Strategi<select id="strategi"><option value="bsjp">BSJP</option><option value="daytrade">Daytrade</option><option value="swing">Swing</option></select></label>
+                    <label class="isian">Skor minimal<input id="skor" type="number" step="any" inputmode="decimal"></label>
+                    <label class="isian">Sektor<select id="sektor"><option value="">Semua</option></select></label>
+                    <label class="isian">Urutkan<select id="urut"><option value="nilai">Nilai transaksi</option><option value="persen">Perubahan</option><option value="volume">Volume</option><option value="rsi">RSI</option><option value="bsjp">Skor BSJP</option><option value="daytrade">Skor Daytrade</option><option value="swing">Skor Swing</option><option value="kode">Kode</option></select></label>
+                    <button type="button" class="tombol kedua tekan" id="kosongkan" style="grid-column:1/-1">Kosongkan saringan</button>
+                </form>
+            </details>
+            <div class="sech"><h2 class="t2" id="jumlah"></h2></div>
+            <div class="grup" id="hasil"></div>
+            <button class="tombol kedua tekan" id="lagi" style="margin-top:12px">Tampilkan lebih banyak</button>
+        </div>
+    </main>
+    <script src="js/ui.js"></script>
+    <script src="data/screener.js" onerror="this.remove()"></script>
+    <script src="js/pantau.js"></script>
+    <script src="js/screener.js"></script>
+</body>
+</html>
