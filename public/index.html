@@ -2,152 +2,34 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>IHSG Analytical Hub</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Pasar | IHSG Hub</title>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/theme.css">
     <link rel="stylesheet" href="css/style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Chart.js -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/tema.js"></script>
 </head>
-<body>
-    <div class="dashboard-container">
-        <!-- Header -->
-        <header class="top-nav">
-            <div class="logo">
-                <span class="icon">📈</span>
-                <h1>IHSG <span>Analytical Hub</span></h1>
+<body data-page="index" data-judul="Pasar">
+    <main class="halaman">
+        <div class="kepala"><h1 class="lt">IHSG</h1><p class="sub" id="diperbarui">Memuat data</p></div>
+        <div class="kotak" id="status-data" role="status"></div>
+        <div class="kolom">
+            <div>
+                <section class="kartu" id="harga" aria-label="Harga IHSG"><span class="tulang" style="width:60%;height:38px"></span><span class="tulang" style="margin-top:12px"></span></section>
+                <section class="kartu"><div class="grafik" id="grafik"><span class="tulang" style="height:100%"></span></div></section>
+                <section class="kartu fakta" id="angka" aria-label="Rincian perdagangan"><span class="tulang"></span><span class="tulang"></span></section>
             </div>
-            <div class="header-tabs">
-                <nav>
-                    <a href="#" class="tab active">Market</a>
-                    <a href="#" class="tab">Global</a>
-                    <a href="#" class="tab">Bonds</a>
-                </nav>
+            <div>
+                <div class="sech"><h2 class="t2">Skor strategi</h2></div>
+                <div id="skor"><article class="kartu skor"><span class="tulang" style="height:90px"></span></article></div>
+                <p class="foot" style="padding:12px 4px 0">Skor dihitung otomatis dari indikator teknikal, bukan saran investasi.</p>
             </div>
-            <div class="system-status">
-                <span id="last-update">Last Update: --:-- WIB</span>
-                <div class="connection">
-                    <span class="dot" id="conn-dot"></span>
-                    <span id="conn-text">Connecting...</span>
-                </div>
-            </div>
-        </header>
-
-        <!-- Main Content -->
-        <main class="grid-layout">
-            
-            <!-- Hero Market Number -->
-            <section class="panel hero-panel">
-                <h4>Index Harga Saham Gabungan (^JKSE)</h4>
-                <div class="price-display">
-                    <h2 id="hero-price">---</h2>
-                    <div class="change-indicator" id="hero-change-box">
-                        <span id="hero-change-pt">--</span>
-                        <span id="hero-change-pct">(--%)</span>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Data OHLVC -->
-            <section class="panel ohlcv-panel">
-                <div class="stat-item">
-                    <span class="label">Open</span>
-                    <span class="value" id="val-open">--</span>
-                </div>
-                <div class="stat-item">
-                    <span class="label">High</span>
-                    <span class="value" id="val-high">--</span>
-                </div>
-                <div class="stat-item">
-                    <span class="label">Low</span>
-                    <span class="value" id="val-low">--</span>
-                </div>
-                <div class="stat-item">
-                    <span class="label">Prev Close</span>
-                    <span class="value" id="val-prev-close">--</span>
-                </div>
-                <div class="stat-item">
-                    <span class="label">Volume</span>
-                    <span class="value" id="val-volume">--</span>
-                </div>
-            </section>
-
-            <!-- Chart Area -->
-            <section class="panel chart-panel">
-                <div class="chart-header">
-                    <h4>Market Trend Visualization</h4>
-                    <span class="subtitle">Placeholder Data - Connect to API to get real historical chart (if implemented)</span>
-                </div>
-                <div class="chart-container">
-                    <canvas id="ihsgChart"></canvas>
-                </div>
-            </section>
-
-            <!-- Score Cards Bento -->
-            <section class="scores-container">
-                <!-- BSJP -->
-                <div class="panel score-card">
-                    <div class="card-head">
-                        <h5>Strategi BSJP</h5>
-                        <div class="badge" id="badge-bsjp">--</div>
-                    </div>
-                    <div class="score-display">
-                        <span class="score-number" id="score-bsjp">--</span>
-                        <span class="score-max">/100</span>
-                    </div>
-                    <p class="insight-text" id="insight-bsjp">Menganalisis...</p>
-                </div>
-
-                <!-- Daytrade -->
-                <div class="panel score-card">
-                    <div class="card-head">
-                        <h5>Daytrade Intraday</h5>
-                        <div class="badge" id="badge-daytrade">--</div>
-                    </div>
-                    <div class="score-display">
-                        <span class="score-number" id="score-daytrade">--</span>
-                        <span class="score-max">/100</span>
-                    </div>
-                    <p class="insight-text" id="insight-daytrade">Menganalisis...</p>
-                </div>
-
-                <!-- Swing -->
-                <div class="panel score-card">
-                    <div class="card-head">
-                        <h5>Swing Trading</h5>
-                        <div class="badge" id="badge-swing">--</div>
-                    </div>
-                    <div class="score-display">
-                        <span class="score-number" id="score-swing">--</span>
-                        <span class="score-max">/100</span>
-                    </div>
-                    <p class="insight-text" id="insight-swing">Menganalisis...</p>
-                </div>
-            </section>
-
-        </main>
-        
-        <!-- Bottom Navigation -->
-        <nav class="bottom-nav">
-            <a href="#" class="nav-item active">
-                <span class="nav-icon">📊</span>
-                <span class="nav-label">Dashboard</span>
-            </a>
-            <a href="#" class="nav-item">
-                <span class="nav-icon">📈</span>
-                <span class="nav-label">Charts</span>
-            </a>
-            <a href="#" class="nav-item">
-                <span class="nav-icon">📰</span>
-                <span class="nav-label">News</span>
-            </a>
-            <a href="#" class="nav-item">
-                <span class="nav-icon">⚙️</span>
-                <span class="nav-label">Settings</span>
-            </a>
-        </nav>
-    </div>
-
+        </div>
+    </main>
+    <script src="js/ui.js"></script>
+    <script src="js/contoh.js"></script>
+    <script src="js/market.js"></script>
     <script src="js/main.js"></script>
 </body>
 </html>

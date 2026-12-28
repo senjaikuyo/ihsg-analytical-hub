@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Grafik | IHSG Hub</title>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/tema.js"></script>
+</head>
+<body data-page="charts" data-judul="Grafik">
+    <main class="halaman">
+        <div class="kepala"><h1 class="lt">Grafik</h1><p class="sub" id="diperbarui">Memuat data</p></div>
+        <div class="kotak" id="status-data" role="status"></div>
+        <div class="kolom">
+            <div>
+                <section class="kartu">
+                    <div class="seg polos" id="rentang" role="group" aria-label="Rentang grafik"><button data-r="sesi">Sesi terakhir</button><button data-r="semua">5 sesi</button></div>
+                    <div class="grafik tinggi" id="grafik"><span class="tulang" style="height:100%"></span></div>
+                    <p class="foot" id="ket" style="margin-top:12px"></p>
+                </section>
+            </div>
+            <div>
+                <div class="sech"><h2 class="t2">Rata-rata bergerak</h2></div>
+                <div class="grup" id="sma"><div class="baris"><span class="tulang" style="width:100%"></span></div></div>
+                <div class="sech"><h2 class="t2">Momentum dan volume</h2></div>
+                <div class="grup" id="osilator"><div class="baris"><span class="tulang" style="width:100%"></span></div></div>
+            </div>
+        </div>
+    </main>
+    <script src="js/ui.js"></script>
+    <script src="js/contoh.js"></script>
+    <script src="js/market.js"></script>
+    <script src="js/charts.js"></script>
+</body>
+</html>

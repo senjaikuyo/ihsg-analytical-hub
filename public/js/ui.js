@@ -1,0 +1,126 @@
+/* Kerangka halaman, ikon, format angka, dan grafik yang dipakai semua halaman. */
+const IKON = {
+    pasar: '<path d="M4 20V11M10 20V5M16 20v-6M22 20H2"/>',
+    grafik: '<path d="M3 17l5-6 4 3 8-9"/><path d="M15 5h5v5"/>',
+    berita: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/>',
+    setelan: '<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/>',
+    muat: '<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v4h-4"/>',
+    tutup: '<path d="M6 6l12 12M18 6L6 18"/>',
+    lanjut: '<path d="M9 5l7 7-7 7"/>'
+};
+const ikon = nama => `<svg class="ik" viewBox="0 0 24 24" aria-hidden="true">${IKON[nama]}</svg>`;
+const $ = sel => document.querySelector(sel);
+const esc = teks => String(teks).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const angka = (n, desimal = 2) => new Intl.NumberFormat('id-ID', { minimumFractionDigits: desimal, maximumFractionDigits: desimal }).format(n);
+const bertanda = (n, desimal = 2) => (n > 0 ? '+' : '') + angka(n, desimal);
+const arah = n => (n > 0 ? 'naik' : n < 0 ? 'turun' : '');
+
+const MENU = [
+    { id: 'index', file: 'index.html', nama: 'Pasar' },
+    { id: 'global', file: 'global.html', nama: 'Global' },
+    { id: 'bonds', file: 'bonds.html', nama: 'Obligasi' },
+    { id: 'charts', file: 'charts.html', nama: 'Grafik' },
+    { id: 'news', file: 'news.html', nama: 'Berita' },
+    { id: 'settings', file: 'settings.html', nama: 'Setelan' }
+];
+const PASAR = ['index', 'global', 'bonds'];
+
+function pasangKerangka() {
+    const id = document.body.dataset.page;
+    const aktif = cocok => (cocok ? ' aria-current="page"' : '');
+    const judul = document.body.dataset.judul;
+    const tab = [['index', 'index.html', 'pasar', 'Pasar'], ['charts', 'charts.html', 'grafik', 'Grafik'], ['news', 'news.html', 'berita', 'Berita'], ['settings', 'settings.html', 'setelan', 'Setelan']];
+
+    document.body.insertAdjacentHTML('afterbegin', `
+        <div class="pudar"></div>
+        <header class="atas">
+            <a class="merek" href="index.html" aria-label="IHSG Hub, ke halaman Pasar">
+                <svg viewBox="0 0 34 22" aria-hidden="true"><path class="m1" d="M1 20h32"/><path class="m2" d="M3 15l8-6 7 4 11-9"/><circle class="m3" cx="29" cy="4" r="3.6"/></svg>IHSG Hub</a>
+            <span class="judulpil kaca" aria-hidden="true">${judul}</span>
+            <nav class="atasnav kaca" aria-label="Menu utama">${MENU.map(m => `<a href="${m.file}"${aktif(m.id === id)}>${m.nama}</a>`).join('')}</nav>
+            <button class="bulat kaca tekan" id="muat-ulang" aria-label="Muat ulang data" hidden>${ikon('muat')}</button>
+        </header>`);
+    document.body.insertAdjacentHTML('beforeend', `
+        <nav class="tabbar kaca" aria-label="Menu utama">${tab.map(([t, file, ik, nama]) =>
+            `<a href="${file}"${aktif(t === id || (t === 'index' && PASAR.includes(id)))}>${ikon(ik)}<span>${nama}</span></a>`).join('')}</nav>`);
+
+    if (PASAR.includes(id)) {
+        $('.halaman').insertAdjacentHTML('afterbegin', `<nav class="seg pasar kaca" aria-label="Jenis pasar">${PASAR.map((p, i) =>
+            `<a href="${MENU[i].file}"${aktif(p === id)}>${['IHSG', 'Global', 'Obligasi'][i]}</a>`).join('')}</nav>`);
+    }
+    const gulir = () => {
+        document.body.classList.toggle('gulir', scrollY > 4);
+        document.body.classList.toggle('lewat', scrollY > 110);
+    };
+    addEventListener('scroll', gulir, { passive: true });
+    gulir();
+}
+
+/* Sheet kaca; <dialog> sudah menangani fokus dan tombol Esc. */
+function bukaLembar(judul, isi) {
+    let d = $('#lembar');
+    if (!d) {
+        document.body.insertAdjacentHTML('beforeend', '<dialog class="lembar" id="lembar"></dialog>');
+        d = $('#lembar');
+        d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-tutup]')) d.close(); });
+    }
+    d.innerHTML = `<div class="judul"><h2 class="t2">${judul}</h2><button data-tutup aria-label="Tutup">${ikon('tutup')}</button></div>${isi}`;
+    d.showModal();
+}
+
+function sparkline(data) {
+    const min = Math.min(...data), rentang = Math.max(...data) - min || 1;
+    const titik = data.map((v, i) => `${(i / (data.length - 1) * 70 + 1).toFixed(1)},${(26 - (v - min) / rentang * 24).toFixed(1)}`).join(' ');
+    return `<svg class="spark ${arah(data[data.length - 1] - data[0])}" viewBox="0 0 72 28" aria-hidden="true"><polyline points="${titik}"/></svg>`;
+}
+
+/* Grafik garis SVG tanpa pustaka. titik: [{label, nilai}], acuan: garis putus-putus. */
+function grafikGaris(el, titik, { acuan = null, desimal = 2, nama = 'Grafik' } = {}) {
+    el._gambar = () => {
+        const L = el.clientWidth, T = el.clientHeight, kanan = 46, bawah = 20;
+        const semua = titik.map(t => t.nilai).concat(acuan === null ? [] : [acuan]);
+        let min = Math.min(...semua), max = Math.max(...semua);
+        const ruang = (max - min) * 0.12 || 1;
+        min -= ruang; max += ruang;
+        const x = i => (titik.length < 2 ? 0 : i / (titik.length - 1)) * (L - kanan);
+        const y = v => (1 - (v - min) / (max - min)) * (T - bawah);
+        const jalur = titik.map((t, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(t.nilai).toFixed(1)}`).join('');
+        const akhir = titik.length - 1;
+        const kelas = arah(titik[akhir].nilai - (acuan === null ? titik[0].nilai : acuan));
+        const sumbuY = [0.15, 0.5, 0.85].map(f => {
+            const v = min + (max - min) * f;
+            return `<line class="g-garis" x1="0" x2="${L - kanan}" y1="${y(v)}" y2="${y(v)}"/><text x="${L}" y="${y(v) + 4}" text-anchor="end">${angka(v, desimal > 0 && max - min < 20 ? 2 : 0)}</text>`;
+        }).join('');
+        const sumbuX = [0, Math.round(akhir / 2), akhir].map((i, k) =>
+            `<text x="${x(i)}" y="${T - 2}" text-anchor="${['start', 'middle', 'end'][k]}">${esc(titik[i].label)}</text>`).join('');
+
+        el.innerHTML = `<svg class="${kelas}" viewBox="0 0 ${L} ${T}" role="img" aria-label="${nama}: ${angka(titik[0].nilai, desimal)} sampai ${angka(titik[akhir].nilai, desimal)}">
+            ${sumbuY}<path class="g-isi" d="${jalur}L${x(akhir)},${T - bawah}L0,${T - bawah}Z"/>
+            ${acuan === null ? '' : `<line class="g-acuan" x1="0" x2="${L - kanan}" y1="${y(acuan)}" y2="${y(acuan)}"/>`}
+            <path class="g-jalur" d="${jalur}"/><circle class="g-titik" r="5" cx="${x(akhir)}" cy="${y(titik[akhir].nilai)}"/>${sumbuX}</svg><div class="g-tip num"></div>`;
+
+        const bulatan = el.querySelector('.g-titik'), tip = el.querySelector('.g-tip');
+        const tunjuk = i => {
+            bulatan.setAttribute('cx', x(i));
+            bulatan.setAttribute('cy', y(titik[i].nilai));
+            tip.style.display = 'block';
+            tip.style.left = `${Math.min(Math.max(x(i), 60), L - 60)}px`;
+            tip.textContent = `${titik[i].label}  ${angka(titik[i].nilai, desimal)}`;
+            el._i = i;
+        };
+        el.onpointermove = el.onpointerdown = e => {
+            const posisi = (e.clientX - el.getBoundingClientRect().left) / (L - kanan);
+            tunjuk(Math.min(akhir, Math.max(0, Math.round(posisi * akhir))));
+        };
+        el.onpointerleave = el.onblur = () => { tip.style.display = 'none'; bulatan.setAttribute('cx', x(akhir)); bulatan.setAttribute('cy', y(titik[akhir].nilai)); };
+        el.onkeydown = e => {
+            const geser = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+            if (geser) { e.preventDefault(); tunjuk(Math.min(akhir, Math.max(0, (el._i ?? akhir) + geser))); }
+        };
+        el.tabIndex = 0;
+    };
+    el._gambar();
+}
+addEventListener('resize', () => document.querySelectorAll('.grafik').forEach(el => el._gambar && el._gambar()));
+
+pasangKerangka();

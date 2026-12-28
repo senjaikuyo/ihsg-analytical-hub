@@ -1,0 +1,27 @@
+/* Satu-satunya tempat warna ditulis (token desain JALA). */
+:root{
+  --latar:#F5F8FA;--permukaan:#FFFFFF;--isian:#E6EDF1;--isian2:#D8E3E9;
+  --tinta:#0E2A3D;--tinta2:#48606F;--garis:rgba(18,59,93,.13);
+  --utama:#087E8B;--di-utama:#FFFFFF;--utama-tinta:#06636D;--utama-lembut:#DCEFF0;
+  --navy:#123B5D;--di-navy:#FFFFFF;
+  --kuning:#F4A340;--kuning-lembut:#FCEFD9;--kuning-tinta:#7E4500;
+  --merah:#B3261E;--merah-lembut:#FBE7E5;--hijau:#0D6647;--hijau-lembut:#DFF1E9;--logo:#20B2AA;
+  --kaca:rgba(255,255,255,.89);--kaca-tepi:rgba(255,255,255,.95);--kaca-rendah:rgba(255,255,255,.45);
+  --lembar:rgba(245,248,250,.95);--pil:#DCEFF0;--bayangan:rgba(14,42,61,.16);--tirai:rgba(5,20,30,.34);
+  --jempol:#FFFFFF;
+  color-scheme:light;
+}
+:root[data-tema=gelap]{
+  --latar:#07131B;--permukaan:#10212C;--isian:#1A303D;--isian2:#264150;
+  --tinta:#EDF5F8;--tinta2:#A8BEC9;--garis:rgba(255,255,255,.12);
+  --utama:#20B2AA;--di-utama:#032322;--utama-tinta:#6BD8D1;--utama-lembut:#10393C;
+  --navy:#D7E8F2;--di-navy:#0E2A3D;
+  --kuning-lembut:#3A2A12;--kuning-tinta:#FFCB85;
+  --merah:#FF9C93;--merah-lembut:#431E1B;--hijau:#6FD6AC;--hijau-lembut:#10362A;
+  --kaca:rgba(12,27,37,.91);--kaca-tepi:rgba(255,255,255,.34);--kaca-rendah:rgba(255,255,255,.12);
+  --lembar:rgba(9,24,34,.95);--pil:#10393C;--bayangan:rgba(0,0,0,.45);
+  --jempol:#264150;
+  color-scheme:dark;
+}
+:root[data-solid=ya]{--kaca:var(--permukaan);--lembar:var(--latar)}
+@media (prefers-reduced-transparency:reduce){:root,:root[data-tema=gelap]{--kaca:var(--permukaan);--lembar:var(--latar)}}
