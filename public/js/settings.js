@@ -1,7 +1,6 @@
 /* Halaman Setelan: semua pilihan tersimpan di perangkat ini. */
 const PILIHAN = {
-    tema: [['sistem', 'Sistem'], ['terang', 'Terang'], ['gelap', 'Gelap']],
-    rentang: [['sesi', 'Sesi terakhir'], ['semua', '5 sesi']]
+    tema: [['sistem', 'Sistem'], ['terang', 'Terang'], ['gelap', 'Gelap']]
 };
 
 function gambar() {

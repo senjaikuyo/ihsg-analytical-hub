@@ -1,6 +1,8 @@
 /* Halaman Pasar (IHSG). */
-const volume = v => (v >= 1e9 ? `${angka(v / 1e9)} M` : v >= 1e6 ? `${angka(v / 1e6)} jt` : angka(v, 0));
+const volume = v => (!v ? '-' : v >= 1e9 ? `${angka(v / 1e9)} M` : v >= 1e6 ? `${angka(v / 1e6)} jt` : angka(v, 0));
 const STRATEGI = [['bsjp', 'Beli sore, jual pagi (BSJP)'], ['daytrade', 'Daytrade intraday'], ['swing', 'Swing trading']];
+
+grafikTradingView($('#grafik'), 'IDX:COMPOSITE');
 
 Pasar.pantau(data => {
     const m = data.market_data;
@@ -16,10 +18,6 @@ Pasar.pantau(data => {
 
     $('#angka').innerHTML = [['Buka', angka(m.price_open)], ['Tertinggi', angka(m.price_high)], ['Terendah', angka(m.price_low)], ['Volume', volume(m.volume_traded)]]
         .map(([k, v]) => `<div><b class="num">${v}</b><span>${k}</span></div>`).join('');
-
-    const hari = Pasar.sesi(data.chart_data?.intraday || []);
-    if (hari.length) grafikGaris($('#grafik'), hari[hari.length - 1], { acuan: m.price_close_prev, nama: 'IHSG sesi terakhir' });
-    else $('#grafik').innerHTML = '<p class="sub">Belum ada data intraday.</p>';
 
     $('#skor').innerHTML = STRATEGI.map(([kunci, nama]) => {
         const s = data.strategy_engine[kunci];
