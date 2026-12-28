@@ -22,6 +22,14 @@ def fetch_ihsg_data():
         # Yahoo sering melaporkan volume 0 untuk indeks (semua bar 5 menit, dan bar
         # harian terbaru). Yang dibuang hanya baris tanpa harga atau tanpa perdagangan.
         intraday_df = intraday_df.dropna(subset=['Close'])
+        # Setelah tengah malam Yahoo kadang mengosongkan atau menghilangkan hari terakhir
+        # di data harian: susun baris itu dari data 5 menit.
+        for waktu, bar in intraday_df.groupby(intraday_df.index.date):
+            hari = pd.Timestamp(waktu)
+            ada = hari in daily_df.index
+            if (ada and pd.isna(daily_df.at[hari, 'Close'])) or (not ada and hari > daily_df.index[-1]):
+                daily_df.loc[hari, ['Open', 'High', 'Low', 'Close', 'Volume']] = [
+                    bar['Open'].iloc[0], bar['High'].max(), bar['Low'].min(), bar['Close'].iloc[-1], bar['Volume'].sum()]
         daily_df = daily_df.dropna(subset=['Close'])
         daily_df = daily_df[(daily_df['Volume'] > 0) | (daily_df['High'] > daily_df['Low'])]
         

@@ -16,15 +16,12 @@ def unduh_harian(kode, period="6mo"):
     simbol = [f"{k}.JK" for k in kode]
     data = yf.download(simbol, period=period, interval="1d", group_by="ticker",
                        auto_adjust=False, progress=False, threads=True)
-    ada = [] if data.empty else [s for s in simbol if s in data.columns.get_level_values(0)]
-    tambal = tutup_dari_jam([s for s in ada if kosong_di_akhir(data[s])])
+    bingkai = tambal(data, simbol)
     hasil = {}
     for k, s in zip(kode, simbol):
-        if s not in ada:
+        df = bingkai.get(s)
+        if df is None:
             continue
-        df = data[s].copy()
-        if s in tambal and tambal[s][0] == df.index[-1].date():
-            df.loc[df.index[-1], "Close"] = tambal[s][1]
         df = df.dropna(subset=["Close"])
         df = df[df["Volume"] > 0]
         if len(df) >= 2:
@@ -32,10 +29,22 @@ def unduh_harian(kode, period="6mo"):
     return hasil
 
 
-def kosong_di_akhir(df):
-    """Setelah tengah malam Yahoo kadang mengosongkan harga tutup hari terakhir."""
-    akhir = df.iloc[-1]
-    return pd.isna(akhir["Close"]) and akhir["Volume"] > 0
+def tambal(data, simbol):
+    """{simbol: DataFrame} dari unduhan banyak simbol, dengan harga tutup yang kosong diisi.
+
+    Setelah tengah malam Yahoo kadang mengosongkan harga tutup hari terakhir (saham dan
+    indeks Asia); harganya masih ada di data per jam.
+    """
+    if data.empty:
+        return {}
+    bingkai = {s: data[s].dropna(how="all").copy() for s in simbol if s in data.columns.get_level_values(0)}
+    bingkai = {s: df for s, df in bingkai.items() if len(df)}
+    kosong = [s for s, df in bingkai.items() if pd.isna(df["Close"].iloc[-1]) and
+              (pd.notna(df["High"].iloc[-1]) or df["Volume"].iloc[-1] > 0)]
+    for s, (tanggal, harga) in tutup_dari_jam(kosong).items():
+        if tanggal == bingkai[s].index[-1].date():
+            bingkai[s].loc[bingkai[s].index[-1], "Close"] = harga
+    return bingkai
 
 
 def tutup_dari_jam(simbol):

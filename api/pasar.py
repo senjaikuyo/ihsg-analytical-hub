@@ -13,6 +13,7 @@ from flask import Blueprint, jsonify, request
 
 from api.saham import KODE, cache
 from core_engine import broker, riwayat
+from core_engine.ringkas import tambal
 from core_engine.rumus import SalahRumus, susun
 
 bp = Blueprint("pasar", __name__)
@@ -44,9 +45,10 @@ def gagal(pesan, status=502):
 def global_():
     data = yf.download([s for s, _, _ in INDEKS], period="2mo", interval="1d", group_by="ticker",
                        auto_adjust=False, progress=False)
+    bingkai = tambal(data, [s for s, _, _ in INDEKS])
     hasil = []
     for simbol, nama, wilayah in INDEKS:
-        tutup = data[simbol]["Close"].dropna().tail(24) if simbol in data.columns.get_level_values(0) else []
+        tutup = bingkai[simbol]["Close"].dropna().tail(24) if simbol in bingkai else []
         if len(tutup) < 2:
             continue
         hasil.append({"nama": nama, "wilayah": wilayah, "nilai": float(tutup.iloc[-1]),

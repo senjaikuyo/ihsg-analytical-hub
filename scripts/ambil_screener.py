@@ -47,7 +47,13 @@ def perbarui(penuh=True):
     for i in range(0, len(kode), KELOMPOK):
         for k, df in unduh_harian(kode[i:i + KELOMPOK], period="3y" if penuh else "5d").items():
             df = df[["Open", "High", "Low", "Close", "Volume"]]
-            mentah[k] = df if penuh or k not in mentah else gabung(mentah[k], df)
+            if not penuh and k in mentah:
+                df = gabung(mentah[k], df)
+            elif lama and k in lama["saham"]:
+                # Yahoo kadang menghilangkan hari terakhir; jangan sampai data mundur.
+                simpanan = lama["saham"][k][1]
+                df = pd.concat([df, simpanan[simpanan.index > df.index[-1]]])
+            mentah[k] = df
             masuk += 1
     if masuk < len(kode) // 2:
         raise RuntimeError(f"Yahoo hanya memberi {masuk} dari {len(kode)} saham; data lama dibiarkan.")
