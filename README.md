@@ -26,6 +26,14 @@ Di Windows cukup klik dua kali `jalankan-hp.bat`.
 - Pantauan: daftar saham, peringatan, dan portofolio (tersimpan per perangkat).
 - Grafik, Global, Obligasi, Berita.
 
+## Paling sering disebut (Telegram)
+
+1. Buat `api_id` dan `api_hash` di https://my.telegram.org, menu API development tools.
+2. Salin `.env.example` menjadi `.env`, isi keduanya.
+3. Klik dua kali `masuk-telegram.bat`: ketik nomor dan kode masuk, lalu pilih kanal.
+
+`.env` dan berkas sesi `.data/telegram.session` memberi akses ke akunmu. Jangan dibagikan.
+
 ## Sinkron otomatis
 
 Selama `jalankan.py` menyala:

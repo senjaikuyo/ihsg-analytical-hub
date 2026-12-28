@@ -12,7 +12,7 @@ import yfinance as yf
 from flask import Blueprint, jsonify, request
 
 from api.saham import KODE, cache
-from core_engine import broker, riwayat
+from core_engine import broker, riwayat, sebutan
 from core_engine.ringkas import tambal
 from core_engine.rumus import SalahRumus, susun
 
@@ -170,3 +170,21 @@ def rute_bandar(kode):
 
     hasil = cache(("bandar", kode, hari), 600, coba)
     return (gagal(hasil["galat"], 503) if "galat" in hasil else jsonify(hasil))
+
+
+@bp.get("/api/v1/sebutan")
+def rute_sebutan():
+    data = riwayat.baca() or {}
+    daftar = set(data.get("saham", {}))
+    if not daftar:
+        return gagal("Daftar saham sedang disiapkan. Coba lagi satu atau dua menit.", 503)
+    batas = (datetime.now(WIB) - timedelta(hours=24)).isoformat()
+    try:
+        kabar = [b for b in cache(("berita",), 300, berita) if b["waktu"] >= batas]
+    except Exception as e:  # berita gagal tidak boleh menghilangkan hitungan Telegram
+        print(f"berita: {e}")
+        kabar = []
+    pesan, keterangan = sebutan.pesan_telegram()
+    teks = pesan + [(b["sumber"], f"{b['judul']} {b['ringkas']}") for b in kabar]
+    return jsonify({"saham": sebutan.hitung(teks, daftar), "pesan_telegram": len(pesan),
+                    "berita": len(kabar), "telegram": keterangan})

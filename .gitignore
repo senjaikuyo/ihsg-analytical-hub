@@ -2,3 +2,6 @@
 public/data/
 __pycache__/
 .venv/
+.env
+*.session
+*.session-journal
