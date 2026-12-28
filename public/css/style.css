@@ -145,11 +145,35 @@ button.baris:active,a.baris:active{background:var(--isian)}
 .lembar .judul button{width:44px;height:44px;border-radius:22px;background:var(--isian);display:grid;place-items:center;flex:none}
 .lembar p+p{margin-top:12px}
 
+/* grafik TradingView */
+.kartu-tv{padding:8px;overflow:hidden}
+.tv{height:380px;border-radius:19px;overflow:hidden}
+.tv.tinggi{height:520px}
+
+/* screener, pantauan, detail */
+.saringan summary{min-height:52px;display:flex;align-items:center;gap:10px;padding:0 18px;font-weight:600;cursor:pointer;list-style:none}
+.saringan form{padding:0 16px 16px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.isian{display:block;font-size:12px;line-height:16px;color:var(--tinta2)}
+.isian input,.isian select{display:block;width:100%;height:44px;margin-top:4px;border:0;border-radius:22px;background:var(--isian);padding:0 14px;font-size:15px;color:var(--tinta)}
+#aturan .isian{margin-bottom:12px}
+.tombol{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border-radius:26px;background:var(--utama);color:var(--di-utama);font-weight:600;text-align:center}
+.tombol.kedua{background:var(--isian);color:var(--tinta)}
+.bintang,.lonceng{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;flex:none;color:var(--tinta2)}
+.bintang[aria-pressed=true]{color:var(--utama-tinta)}
+.bintang[aria-pressed=true] svg{fill:currentColor}
+a.g:focus-visible{border-radius:11px}
+.ringkas-teks{margin-top:8px;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.tautan{display:inline-flex;min-height:44px;align-items:center;font-weight:600;color:var(--utama-tinta);word-break:break-all}
+.tambah{display:flex;gap:8px;margin-bottom:12px}
+.tambah .cari{text-transform:uppercase}
+.tambah .tombol{width:auto;padding:0 20px;min-height:48px;flex:none}
+.pesan{position:fixed;left:16px;right:16px;top:66px;max-width:520px;margin:0 auto;z-index:40;border-radius:22px;padding:14px 18px;font-weight:600;cursor:pointer}
+
 @view-transition{navigation:auto}
 ::view-transition-old(root),::view-transition-new(root){animation:none}
 ::view-transition-group(pil-tab),::view-transition-group(pil-pasar){animation-duration:.46s;animation-timing-function:cubic-bezier(.3,1.35,.5,1)}
 
-@media (min-width:900px){
+@media (min-width:1024px){
   .tabbar,.pudar+.atas .judulpil{display:none}
   .atasnav{display:flex;height:46px;border-radius:23px;padding:3px}
   .atasnav a{min-height:40px;padding:0 12px;border-radius:20px;display:flex;align-items:center;font-weight:600;color:var(--tinta2)}
@@ -161,6 +185,9 @@ button.baris:active,a.baris:active{background:var(--isian)}
   .sempit{max-width:680px;margin:0 auto}
   .dua{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
   .lembar{margin:auto}
-  .grafik{height:240px}.grafik.tinggi{height:380px}
+  .grafik{height:240px}
+  .tv{height:440px}.tv.tinggi{height:600px}
+  .saringan form{grid-template-columns:repeat(4,1fr)}
+  .judulpil{display:none}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}@view-transition{navigation:none}}
