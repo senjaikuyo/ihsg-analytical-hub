@@ -32,6 +32,12 @@ $('#asing').innerHTML = asing
 
 fetch(`/api/v1/saham/${kode}/skor`).then(r => (r.ok ? r.json() : null)).then(d => {
     if (!d) return;
+    $('#stoch').innerHTML = [['harian', 'Harian'], ['mingguan', 'Mingguan']].map(([k, nama]) => {
+        const x = d.stoch[k];
+        return `<div class="baris"><span class="g"><span class="hl">${nama}</span></span><span class="r num">${x
+            ? `<span class="hl">%K ${angka(x.k, 1)} ${arahStoch(x.arah_k)}</span><span class="foot">%D ${angka(x.d, 1)} ${arahStoch(x.arah_d)}</span>`
+            : '<span class="sub">data belum cukup</span>'}</span></div>`;
+    }).join('');
     $('#skor').innerHTML = STRATEGI.map(([k, nama]) => kartuSkor(nama, d[k])).join('');
     $('#bagian-skor').hidden = false;
 }).catch(() => {});

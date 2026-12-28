@@ -172,3 +172,6 @@ function kartuSkor(nama, s) {
         ${rinci ? `<ul class="rinci">${rinci}</ul>` : ''}</article>`;
 }
 const STRATEGI = [['bsjp', 'Beli sore, jual pagi (BSJP)'], ['daytrade', 'Daytrade intraday'], ['swing', 'Swing trading']];
+
+/* Arah stochastic: 1 naik, -1 turun. */
+const arahStoch = a => (a > 0 ? '<span class="naik">naik</span>' : a < 0 ? '<span class="turun">turun</span>' : 'tetap');

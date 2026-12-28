@@ -7,6 +7,7 @@ import yfinance as yf
 from flask import Blueprint, jsonify, request
 
 from core_engine import riwayat
+from core_engine.ringkas import stochastic
 from core_engine.strategy import analyze_strategy
 from core_engine.ringkas import ringkas, unduh_harian
 
@@ -82,7 +83,7 @@ def rute_skor(kode):
     entri = data and data["saham"].get(kode.upper())
     if not entri or len(entri[1]) < 50:
         return jsonify({"pesan": "Riwayat harga belum cukup untuk menghitung skor."}), 404
-    return jsonify(analyze_strategy(entri[1]))
+    return jsonify({**analyze_strategy(entri[1]), "stoch": stochastic(entri[1])})
 
 
 @bp.get("/api/v1/harga")

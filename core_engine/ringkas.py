@@ -5,6 +5,7 @@ import pandas as pd
 import yfinance as yf
 
 from core_engine.indicators import append_indicators
+from core_engine.rumus import Saham
 from core_engine.strategy import analyze_strategy
 
 # Saham yang sudah delisting selalu gagal; tidak perlu membanjiri log tiap sinkron.
@@ -66,6 +67,27 @@ def bulat(x, n=2):
     return None if pd.isna(x) else round(float(x), n)
 
 
+def stochastic(df):
+    """Stochastic slow (10, 5, 5) harian dan mingguan, sama dengan stoch_k/stoch_d di rumus.
+
+    arah: 1 naik, -1 turun, 0 tetap, dibanding candle sebelumnya. Candle mingguan bisa masih berjalan.
+    """
+    saham = Saham("", "", df)
+    hasil = {}
+    for kunci, waktu in (("harian", "D"), ("mingguan", "W")):
+        isi = {}
+        for nama, angka in (("k", (10, 5)), ("d", (10, 5, 5))):
+            deret = saham.deret(waktu, f"stoch_{nama}", None, angka)
+            kini, lalu = (deret.iat[-1], deret.iat[-2]) if len(deret) >= 2 else (None, None)
+            if pd.isna(kini) or pd.isna(lalu):
+                isi = None
+                break
+            beda = round(float(kini), 1) - round(float(lalu), 1)
+            isi.update({nama: round(float(kini), 1), f"arah_{nama}": (beda > 0) - (beda < 0)})
+        hasil[kunci] = isi
+    return hasil
+
+
 def ringkas(df):
     akhir, sebelum = df.iloc[-1], df.iloc[-2]
     hasil = {
@@ -76,6 +98,7 @@ def ringkas(df):
         "nilai": int(akhir["Volume"] * akhir["Close"]),
         "rsi": None, "sma20": None, "sma50": None,
         "bsjp": None, "daytrade": None, "swing": None,
+        "stoch": stochastic(df),
     }
     if len(df) < 50:
         return hasil  # skor butuh SMA 50

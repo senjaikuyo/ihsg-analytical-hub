@@ -44,7 +44,7 @@ function gambar() {
     $('#jumlah').textContent = `${hasil.length} saham cocok`;
     $('#hasil').innerHTML = hasil.slice(0, tampil).map(s => `<div class="baris">
         <a class="g" href="saham.html?kode=${s.kode}"><span class="hl">${s.kode}</span><span class="sub potong">${esc(s.nama)}</span>
-            <span class="foot num">RSI ${s.rsi === null ? '-' : angka(s.rsi, 0)}, ${Pantauan.NAMA_SKOR[strategi]} ${s[strategi] ?? '-'}, nilai ${jt(s.nilai)}${($('#asing').value || $('#urut').value === 'asing') && asing[s.kode] !== undefined ? `, asing ${asing[s.kode] < 0 ? '-' : '+'}${jt(Math.abs(asing[s.kode]))}` : ''}</span></a>
+            <span class="foot num">RSI ${s.rsi === null ? '-' : angka(s.rsi, 0)}, ${Pantauan.NAMA_SKOR[strategi]} ${s[strategi] ?? '-'}, nilai ${jt(s.nilai)}${($('#asing').value || $('#urut').value === 'asing') && asing[s.kode] !== undefined ? `, asing ${asing[s.kode] < 0 ? '-' : '+'}${jt(Math.abs(asing[s.kode]))}` : ''}</span>${s.stoch ? `<span class="foot num">Stoch %K: ${[['harian', 'hari'], ['mingguan', 'minggu']].map(([k, nama]) => (s.stoch[k] ? `${nama} ${angka(s.stoch[k].k, 0)} ${arahStoch(s.stoch[k].arah_k)}` : `${nama} -`)).join(', ')}</span>` : ''}</a>
         <span class="r num"><span class="hl">${angka(s.harga, 0)}</span><span class="foot ${arah(s.persen)}">${bertanda(s.persen)}%</span></span>
         ${bintang(s.kode)}</div>`).join('') || '<div class="baris"><span class="sub">Tidak ada saham yang cocok. Longgarkan saringannya.</span></div>';
     $('#lagi').hidden = hasil.length <= tampil;
