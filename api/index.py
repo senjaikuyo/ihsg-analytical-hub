@@ -46,7 +46,7 @@ def get_analysis():
     try:
         # Kalkulasi
         processed_df = append_indicators(daily_df, intraday_df)
-        strategy_res = analyze_strategy(processed_df)
+        strategy_res = analyze_strategy(processed_df, indeks=True)
         
         # Susun payload JSON
         latest = processed_df.iloc[-1]

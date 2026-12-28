@@ -30,6 +30,12 @@ $('#asing').innerHTML = asing
     }).join('') + `<div class="baris"><span class="foot">Sampai ${ASING.tanggal}, sumber risan/saham-id. Nilai rupiah perkiraan.</span></div>`
     : '<div class="baris"><span class="sub">Data net asing belum diambil untuk saham ini.</span></div>';
 
+fetch(`/api/v1/saham/${kode}/skor`).then(r => (r.ok ? r.json() : null)).then(d => {
+    if (!d) return;
+    $('#skor').innerHTML = STRATEGI.map(([k, nama]) => kartuSkor(nama, d[k])).join('');
+    $('#bagian-skor').hidden = false;
+}).catch(() => {});
+
 async function muat() {
     try {
         const res = await fetch(`/api/v1/saham/${kode}`);

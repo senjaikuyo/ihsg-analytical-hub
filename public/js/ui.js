@@ -157,3 +157,18 @@ function grafikGaris(el, titik, { acuan = null, desimal = 2, nama = 'Grafik' } =
 addEventListener('resize', () => document.querySelectorAll('.grafik').forEach(el => el._gambar && el._gambar()));
 
 pasangKerangka();
+
+/* Kartu satu skor strategi beserta alasan poinnya. */
+function kartuSkor(nama, s) {
+    const rinci = (s.alasan || []).map(a => {
+        const jenis = a.poin === null || a.poin === 0 ? 'turun' : a.poin === a.maks ? 'naik' : '';
+        return `<li><span>${esc(a.teks)}</span><b class="num ${jenis}">${a.poin === null ? 'batas' : `+${a.poin}/${a.maks}`}</b></li>`;
+    }).join('');
+    return `<article class="kartu skor">
+        <div class="skor-atas"><h3 class="hl">${nama}</h3><span class="label ${esc(s.label)}">${esc(s.label)}</span></div>
+        <p class="skor-angka besar num">${s.score}<small> dari 100</small></p>
+        <div class="meter" aria-hidden="true"><i class="${esc(s.label)}" style="width:${s.score}%"></i><b style="left:40%"></b><b style="left:70%"></b></div>
+        <p class="sub">${esc(s.insight_msg)}</p>
+        ${rinci ? `<ul class="rinci">${rinci}</ul>` : ''}</article>`;
+}
+const STRATEGI = [['bsjp', 'Beli sore, jual pagi (BSJP)'], ['daytrade', 'Daytrade intraday'], ['swing', 'Swing trading']];

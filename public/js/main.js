@@ -1,6 +1,5 @@
 /* Halaman Pasar (IHSG). */
 const volume = v => (!v ? '-' : v >= 1e9 ? `${angka(v / 1e9)} M` : v >= 1e6 ? `${angka(v / 1e6)} jt` : angka(v, 0));
-const STRATEGI = [['bsjp', 'Beli sore, jual pagi (BSJP)'], ['daytrade', 'Daytrade intraday'], ['swing', 'Swing trading']];
 
 grafikTradingView($('#grafik'), 'IDX:COMPOSITE');
 
@@ -19,13 +18,5 @@ Pasar.pantau(data => {
     $('#angka').innerHTML = [['Buka', angka(m.price_open)], ['Tertinggi', angka(m.price_high)], ['Terendah', angka(m.price_low)], ['Volume', volume(m.volume_traded)]]
         .map(([k, v]) => `<div><b class="num">${v}</b><span>${k}</span></div>`).join('');
 
-    $('#skor').innerHTML = STRATEGI.map(([kunci, nama]) => {
-        const s = data.strategy_engine[kunci];
-        return `<article class="kartu skor">
-            <div class="skor-atas"><h3 class="hl">${nama}</h3><span class="label ${esc(s.label)}">${esc(s.label)}</span></div>
-            <p class="skor-angka besar num">${s.score}<small> dari 100</small></p>
-            <div class="meter" aria-hidden="true"><i class="${esc(s.label)}" style="width:${s.score}%"></i><b style="left:40%"></b><b style="left:70%"></b></div>
-            <p class="sub">${esc(s.insight_msg)}</p>
-        </article>`;
-    }).join('');
+    $('#skor').innerHTML = STRATEGI.map(([kunci, nama]) => kartuSkor(nama, data.strategy_engine[kunci])).join('');
 });

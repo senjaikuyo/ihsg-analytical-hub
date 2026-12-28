@@ -6,6 +6,8 @@ import pandas as pd
 import yfinance as yf
 from flask import Blueprint, jsonify, request
 
+from core_engine import riwayat
+from core_engine.strategy import analyze_strategy
 from core_engine.ringkas import ringkas, unduh_harian
 
 bp = Blueprint("saham", __name__)
@@ -71,6 +73,16 @@ def rute_detail(kode):
     except Exception as e:  # yfinance bisa gagal dengan banyak cara
         print(f"detail {kode}: {e}")
         return jsonify({"pesan": "Gagal mengambil data dari Yahoo Finance"}), 502
+
+
+@bp.get("/api/v1/saham/<kode>/skor")
+def rute_skor(kode):
+    """Skor strategi dan alasannya, dari riwayat harga yang sudah tersimpan."""
+    data = riwayat.baca()
+    entri = data and data["saham"].get(kode.upper())
+    if not entri or len(entri[1]) < 50:
+        return jsonify({"pesan": "Riwayat harga belum cukup untuk menghitung skor."}), 404
+    return jsonify(analyze_strategy(entri[1]))
 
 
 @bp.get("/api/v1/harga")
