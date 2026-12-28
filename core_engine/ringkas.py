@@ -11,14 +11,40 @@ def unduh_harian(kode, period="6mo"):
     simbol = [f"{k}.JK" for k in kode]
     data = yf.download(simbol, period=period, interval="1d", group_by="ticker",
                        auto_adjust=False, progress=False, threads=True)
+    ada = [] if data.empty else [s for s in simbol if s in data.columns.get_level_values(0)]
+    tambal = tutup_dari_jam([s for s in ada if kosong_di_akhir(data[s])])
     hasil = {}
     for k, s in zip(kode, simbol):
-        if data.empty or s not in data.columns.get_level_values(0):
+        if s not in ada:
             continue
-        df = data[s].dropna(subset=["Close"])
+        df = data[s].copy()
+        if s in tambal and tambal[s][0] == df.index[-1].date():
+            df.loc[df.index[-1], "Close"] = tambal[s][1]
+        df = df.dropna(subset=["Close"])
         df = df[df["Volume"] > 0]
         if len(df) >= 2:
             hasil[k] = df
+    return hasil
+
+
+def kosong_di_akhir(df):
+    """Setelah tengah malam Yahoo kadang mengosongkan harga tutup hari terakhir."""
+    akhir = df.iloc[-1]
+    return pd.isna(akhir["Close"]) and akhir["Volume"] > 0
+
+
+def tutup_dari_jam(simbol):
+    """{simbol: (tanggal, harga terakhir)} dari data per jam."""
+    if not simbol:
+        return {}
+    data = yf.download(simbol, period="5d", interval="1h", group_by="ticker",
+                       auto_adjust=False, progress=False, threads=True)
+    hasil = {}
+    for s in simbol:
+        if not data.empty and s in data.columns.get_level_values(0):
+            tutup = data[s]["Close"].dropna()
+            if len(tutup):
+                hasil[s] = (tutup.index[-1].date(), float(tutup.iloc[-1]))
     return hasil
 
 
