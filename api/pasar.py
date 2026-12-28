@@ -1,4 +1,5 @@
 """Rute pasar: indeks global, obligasi, berita, rumus screener, dan broker summary."""
+import csv
 import html
 import json
 import re
@@ -7,6 +8,7 @@ import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
+from pathlib import Path
 
 import yfinance as yf
 from flask import Blueprint, jsonify, request
@@ -189,3 +191,55 @@ def rute_sebutan():
     teks = pesan + publik + [(b["sumber"], f"{b['judul']} {b['ringkas']}") for b in kabar]
     return jsonify({"saham": sebutan.hitung(teks, daftar), "pesan_telegram": len(pesan), "pesan_publik": len(publik),
                     "berita": len(kabar), "telegram": keterangan})
+
+
+EMITEN = Path(__file__).resolve().parent.parent / ".data" / "saham-id" / "data" / "idx" / "stocks.csv"
+
+
+def jadwal_saham(kode):
+    """Tanggal dividen dan laporan keuangan menurut Yahoo."""
+    k = yf.Ticker(f"{kode}.JK").calendar or {}
+    hasil = []
+    for kunci, jenis in (("Ex-Dividend Date", "Ex-dividen"), ("Dividend Date", "Pembayaran dividen")):
+        if k.get(kunci):
+            hasil.append({"kode": kode, "jenis": jenis, "tanggal": k[kunci].isoformat()})
+    if k.get("Earnings Date"):
+        kira = " (perkiraan)" if k.get("Is Earnings Date Estimate") else ""
+        hasil.append({"kode": kode, "jenis": f"Laporan keuangan{kira}", "tanggal": k["Earnings Date"][0].isoformat()})
+    return hasil
+
+
+def baru_tercatat(hari=180):
+    try:
+        with EMITEN.open(encoding="utf-8-sig", newline="") as f:
+            batas = (date.today() - timedelta(days=hari)).isoformat()
+            baru = [{"kode": e["code"], "nama": e["name"], "tanggal": e["listing_date"]} for e in csv.DictReader(f)
+                    if e["status"] == "active" and e["listing_date"] >= batas]
+    except OSError:
+        return []
+    return sorted(baru, key=lambda x: x["tanggal"], reverse=True)[:20]
+
+
+@bp.get("/api/v1/kalender")
+def rute_kalender():
+    kode = [k for k in dict.fromkeys(request.args.get("kode", "").upper().split(",")) if KODE.match(k)][:30]
+
+    def satu(k):
+        try:
+            return cache(("jadwal", k), 21600, lambda: jadwal_saham(k))
+        except Exception as e:  # satu saham gagal tidak membatalkan yang lain
+            print(f"jadwal {k}: {type(e).__name__}")
+            return []
+    with ThreadPoolExecutor(6) as kolam:
+        jadwal = [x for daftar in kolam.map(satu, kode) for x in daftar]
+    try:
+        semua = cache(("berita",), 300, berita)
+    except Exception as e:
+        print(f"berita: {e}")
+        semua = []
+    topik, ipo = re.compile(r"RUPS|dividen", re.I), re.compile(r"\bIPO\b")
+    pola = re.compile(r"\b(" + "|".join(kode) + r")\b") if kode else None
+    kabar = [b for b in semua if ipo.search(b["judul"]) or
+             (pola and topik.search(b["judul"]) and pola.search(f"{b['judul']} {b['ringkas']}"))][:12]
+    return jsonify({"jadwal": jadwal, "kabar": kabar, "tercatat": baru_tercatat()})
+
