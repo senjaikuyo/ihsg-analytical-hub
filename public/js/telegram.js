@@ -66,3 +66,38 @@
     fetch('/api/v1/status').then(r => { if (!r.ok) throw new Error(); return status(); })
         .catch(e => { if (e.message) kotak.textContent = e.message; else $('#bagian-telegram').hidden = true; });
 })();
+
+/* Kanal publik: dibaca dari halaman web t.me/s, tidak perlu login. */
+(() => {
+    const kotak = $('#kanal-publik');
+
+    async function kirim(rute, isi = {}) {
+        const res = await fetch(`/api/v1/telegram/publik${rute}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(isi) });
+        const d = await res.json().catch(() => null);
+        if (!res.ok || d === null) throw new Error(d?.pesan || 'Hanya jalan lewat server di laptop.');
+        return d;
+    }
+
+    function gambar(daftar) {
+        $('#daftar-publik').hidden = !daftar.length;
+        $('#daftar-publik').innerHTML = daftar.map(k => `<div class="baris"><span class="g"><span class="hl">${esc(k.judul)}</span><span class="sub">t.me/${esc(k.nama)}</span></span>
+            <button class="hapus" data-nama="${esc(k.nama)}" aria-label="Hapus ${esc(k.judul)}">${ikon('sampah')}</button></div>`).join('');
+    }
+
+    kotak.addEventListener('click', async e => {
+        const t = e.target.closest('[data-nama]');
+        if (t) gambar(await kirim('/hapus', { nama: t.dataset.nama }));
+    });
+    $('#tambah-publik').addEventListener('submit', async e => {
+        e.preventDefault();
+        const tombol = e.target.querySelector('button'), salah = $('#salah-publik');
+        tombol.disabled = true;
+        salah.textContent = '';
+        try {
+            gambar(await kirim('/tambah', { nama: e.target.nama.value }));
+            e.target.reset();
+        } catch (g) { salah.textContent = g.message; }
+        tombol.disabled = false;
+    });
+    kirim('').then(gambar).catch(() => { $('#bagian-publik').hidden = true; });
+})();

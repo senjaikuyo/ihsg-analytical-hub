@@ -12,7 +12,7 @@ import yfinance as yf
 from flask import Blueprint, jsonify, request
 
 from api.saham import KODE, cache
-from core_engine import broker, riwayat, sebutan
+from core_engine import broker, kanal_publik, riwayat, sebutan
 from core_engine.ringkas import tambal
 from core_engine.rumus import SalahRumus, susun
 
@@ -185,6 +185,7 @@ def rute_sebutan():
         print(f"berita: {e}")
         kabar = []
     pesan, keterangan = sebutan.pesan_telegram()
-    teks = pesan + [(b["sumber"], f"{b['judul']} {b['ringkas']}") for b in kabar]
-    return jsonify({"saham": sebutan.hitung(teks, daftar), "pesan_telegram": len(pesan),
+    publik = kanal_publik.semua_pesan()
+    teks = pesan + publik + [(b["sumber"], f"{b['judul']} {b['ringkas']}") for b in kabar]
+    return jsonify({"saham": sebutan.hitung(teks, daftar), "pesan_telegram": len(pesan), "pesan_publik": len(publik),
                     "berita": len(kabar), "telegram": keterangan})

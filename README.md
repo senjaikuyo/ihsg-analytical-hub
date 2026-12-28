@@ -37,6 +37,9 @@ Alternatif tanpa browser: isi `.env` (contoh: `.env.example`), lalu klik dua kal
 
 `.env` dan berkas sesi `.data/telegram.session` memberi akses ke akunmu. Jangan dibagikan.
 
+Kanal publik bisa ditambahkan di Setelan tanpa login (dibaca dari `t.me/s/nama`). Tiap saham
+menampilkan topik dan kutipan pendek dari pesan atau berita yang menyebutnya.
+
 ## Sinkron otomatis
 
 Selama `jalankan.py` menyala:

@@ -9,7 +9,7 @@ import re
 
 from flask import Blueprint, jsonify, request
 
-from core_engine import sebutan
+from core_engine import kanal_publik, sebutan
 
 bp = Blueprint("telegram_form", __name__, url_prefix="/api/v1/telegram")
 
@@ -188,3 +188,33 @@ def simpan_kanal():
     sebutan.KANAL.write_text(json.dumps(pilih, ensure_ascii=False), encoding="utf-8")
     sebutan._simpan.update(waktu=None, kanal=None, pesan=[])
     return jsonify({"jumlah": len(pilih)})
+
+
+@bp.post("/publik")
+def kanal_web():
+    isian()
+    return jsonify(kanal_publik.daftar())
+
+
+@bp.post("/publik/tambah")
+def tambah_kanal_web():
+    nama = kanal_publik.rapikan(isian().get("nama", ""))
+    if not nama:
+        raise Tolak("Isi nama kanal atau tautannya, misalnya t.me/namakanal.")
+    try:
+        judul, pesan = kanal_publik.ambil_halaman(nama)
+    except (OSError, ValueError):
+        raise Tolak("Halaman kanal tidak bisa dibuka. Coba lagi.", 502)
+    if not pesan:
+        raise Tolak("Tidak ada pesan yang bisa dibaca. Kanalnya privat, grup, atau namanya salah.")
+    kanal = [k for k in kanal_publik.daftar() if k["nama"].lower() != nama.lower()]
+    kanal_publik.simpan([*kanal, {"nama": nama, "judul": judul or nama}])
+    return jsonify(kanal_publik.daftar())
+
+
+@bp.post("/publik/hapus")
+def hapus_kanal_web():
+    nama = str(isian().get("nama", ""))
+    kanal_publik.simpan([k for k in kanal_publik.daftar() if k["nama"] != nama])
+    return jsonify(kanal_publik.daftar())
+

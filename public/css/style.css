@@ -212,3 +212,8 @@ pre.rumus{white-space:pre-wrap;font:13px/20px ui-monospace,Consolas,monospace;ma
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}@view-transition{navigation:none}}
 .pilih-kanal{max-height:45vh;overflow-y:auto;box-shadow:inset 0 0 0 1px var(--garis);margin-bottom:12px}
 .pilih-kanal input{width:22px;height:22px;flex:none;accent-color:var(--utama)}
+.alasan{padding:0 16px 10px}
+.alasan summary{cursor:pointer;font-size:13.5px;font-weight:600;color:var(--utama-tinta);padding:4px 0}
+.alasan blockquote{margin:8px 0;padding:10px 12px;border-radius:11px;background:var(--isian);overflow-wrap:anywhere}
+.alasan cite{display:block;margin-top:4px;font-style:normal;font-size:12px;color:var(--tinta2)}
+#tambah-publik .cari{text-transform:none}
