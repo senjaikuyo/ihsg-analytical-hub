@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Pola candle | IHSG Hub</title>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/tema.js"></script>
+</head>
+<body data-page="pola" data-judul="Pola candle">
+    <main class="halaman">
+        <div class="sempit">
+            <div class="kepala"><h1 class="lt">Pola candle</h1><p class="sub" id="sub">Memuat data</p></div>
+            <div class="chips" id="jenis" role="group" aria-label="Jenis pola"></div>
+            <p class="sub" id="arti" style="padding:0 4px 12px"></p>
+            <div class="grup" id="hasil"></div>
+            <p class="foot" style="padding:12px 4px 0">Hanya saham dengan transaksi Rp1 miliar ke atas. Pola satu candle sering gagal, jadi cek tren dan volumenya.</p>
+        </div>
+    </main>
+    <script src="js/ui.js"></script>
+    <script src="data/screener.js" onerror="this.remove()"></script>
+    <script src="js/pola.js"></script>
+    <script src="js/sinkron.js"></script>
+</body>
+</html>

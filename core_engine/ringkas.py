@@ -88,6 +88,32 @@ def stochastic(df):
     return hasil
 
 
+def pola_candle(df):
+    """Pola pada candle terakhir: hammer, engulfing naik atau turun, doji."""
+    if len(df) < 6:
+        return []
+    a, b = df.iloc[-1], df.iloc[-2]
+    rentang = a["High"] - a["Low"]
+    if not rentang > 0:
+        return []
+    badan = abs(a["Close"] - a["Open"])
+    ekor_bawah = min(a["Open"], a["Close"]) - a["Low"]
+    ekor_atas = a["High"] - max(a["Open"], a["Close"])
+    hasil = []
+    # Hammer hanya berarti setelah turun.
+    if badan > rentang * 0.1 and ekor_bawah >= 2 * badan and ekor_atas <= rentang * 0.1 and b["Close"] < df["Close"].iloc[-6]:
+        hasil.append("hammer")
+    if badan <= rentang * 0.1:
+        hasil.append("doji")
+    if (b["Close"] < b["Open"] and a["Close"] > a["Open"] and a["Open"] <= b["Close"] and a["Close"] >= b["Open"]
+            and badan > abs(b["Close"] - b["Open"])):
+        hasil.append("engulfing-naik")
+    if (b["Close"] > b["Open"] and a["Close"] < a["Open"] and a["Open"] >= b["Close"] and a["Close"] <= b["Open"]
+            and badan > abs(b["Close"] - b["Open"])):
+        hasil.append("engulfing-turun")
+    return hasil
+
+
 def ringkas(df):
     akhir, sebelum = df.iloc[-1], df.iloc[-2]
     hasil = {
@@ -98,7 +124,7 @@ def ringkas(df):
         "nilai": int(akhir["Volume"] * akhir["Close"]),
         "rsi": None, "sma20": None, "sma50": None,
         "bsjp": None, "daytrade": None, "swing": None,
-        "stoch": stochastic(df),
+        "stoch": stochastic(df), "pola": pola_candle(df),
     }
     if len(df) < 50:
         return hasil  # skor butuh SMA 50
