@@ -1,8 +1,9 @@
 """Jalankan halaman, API, dan sinkron otomatis di laptop.
 
     .venv\\Scripts\\python jalankan.py                  (hanya laptop ini)
-    .venv\\Scripts\\python jalankan.py 192.168.1.6      (laptop ini dan HP di WiFi yang sama)
+    .venv\\Scripts\\python jalankan.py wifi             (laptop ini dan HP di WiFi yang sama)
 """
+import socket
 import sys
 import threading
 from pathlib import Path
@@ -27,9 +28,16 @@ def halaman(berkas="index.html"):
     return send_from_directory(PUBLIK, berkas)
 
 
+def ip_wifi():
+    """Alamat laptop di jaringan lokal. Tidak ada data yang dikirim."""
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        s.connect(("192.168.255.255", 1))
+        return s.getsockname()[0]
+
+
 if __name__ == "__main__":
     # make_server tidak punya konsol debug, jadi tidak ada yang bisa menjalankan kode dari jaringan.
-    server = [make_server(a, 8010, app, threaded=True) for a in dict.fromkeys(["127.0.0.1", *sys.argv[1:]])]
+    server = [make_server(a, 8010, app, threaded=True) for a in dict.fromkeys(["127.0.0.1", *(ip_wifi() if a == "wifi" else a for a in sys.argv[1:])])]
     sinkron.mulai()
     for s in server:
         threading.Thread(target=s.serve_forever, daemon=True).start()

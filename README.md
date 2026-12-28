@@ -16,6 +16,8 @@ Buka http://127.0.0.1:8010. Untuk HP di WiFi yang sama: `jalankan.py <IP-laptop>
 
 Uji mesin rumus: `.venv\Scripts\python scripts/cek_rumus.py`.
 
+Di Windows cukup klik dua kali `jalankan-hp.bat`.
+
 ## Sinkron otomatis
 
 Selama `jalankan.py` menyala:
