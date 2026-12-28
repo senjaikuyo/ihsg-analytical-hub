@@ -13,7 +13,11 @@ and close > prev close+(prev open- prev close)/2
 and value > 1b
 and price > 60
 and price < 500
-and code not contains "_"` }
+and code not contains "_"` },
+    { id: 'stoch-murah', nama: 'Stochastic slow murah', rumus: `prev weekly stoch_k(10, 5) <= prev weekly stoch_d(10, 5, 5)
+and weekly stoch_k(10, 5) >= weekly stoch_d(10, 5, 5)
+and (weekly stoch_k(10, 5) <= 25 or weekly stoch_d(10, 5, 5) <= 25)
+and weekly volume > 100000` }
 ];
 const Rumus = (() => {
     const baca = () => { try { return JSON.parse(localStorage.getItem('rumus')) || []; } catch (e) { return []; } };
@@ -28,17 +32,31 @@ const Rumus = (() => {
         return d;
     }
 
-    function chip() {
-        $('#rumus').innerHTML = `<button class="chip tekan" data-rumus="" aria-pressed="${!pilih}">Semua</button>`
-            + semua().map(r => `<button class="chip tekan" data-rumus="${esc(r.id)}" aria-pressed="${pilih === r.id}">${esc(r.nama)}</button>`).join('')
-            + '<button class="chip tekan" data-baru>Tambah rumus</button>';
+    function tombol() {
+        const r = semua().find(x => x.id === pilih);
+        $('#rumus').innerHTML = `<span class="g"><span class="sub">Screener</span><span class="hl">${esc(r ? r.nama : 'Semua saham')}</span></span>${ikon('lanjut')}`;
+    }
+
+    function daftar() {
+        const baris = (id, nama, ket) => `<button class="baris" data-rumus="${esc(id)}" aria-pressed="${(pilih || '') === id}">
+            <span class="g"><span class="hl">${esc(nama)}</span><span class="sub">${ket}</span></span><span class="centang" aria-hidden="true"></span></button>`;
+        bukaLembar('Pilih screener', `<div class="grup pilihan">${baris('', 'Semua saham', 'Tanpa rumus')}
+            ${semua().map(r => baris(r.id, r.nama, RUMUS_BAWAAN.includes(r) ? 'Bawaan' : 'Buatanmu')).join('')}</div>
+            <button class="tombol tekan" data-baru>Tambah rumus</button>`);
+        $('#lembar .pilihan').onclick = e => {
+            const t = e.target.closest('[data-rumus]');
+            if (!t) return;
+            $('#lembar').close();
+            pakai(t.dataset.rumus);
+        };
+        $('#lembar [data-baru]').onclick = () => { $('#lembar').close(); sunting(null); };
     }
 
     /* diam: hitung ulang setelah sinkron tanpa mengosongkan daftar. */
     async function pakai(id, diam = false) {
         const giliran = ++urutan;
         pilih = id || null;
-        chip();
+        tombol();
         const r = semua().find(x => x.id === pilih);
         $('#info-rumus').hidden = !r;
         if (!r) { cocok = null; sibuk = false; gambar(); return; }
@@ -93,13 +111,9 @@ const Rumus = (() => {
     }
 
     function mulai() {
-        $('#rumus').addEventListener('click', e => {
-            if (e.target.closest('[data-baru]')) return sunting(null);
-            const t = e.target.closest('[data-rumus]');
-            if (t) pakai(t.dataset.rumus);
-        });
+        $('#rumus').addEventListener('click', daftar);
         $('#ubah-rumus').addEventListener('click', () => sunting(baca().find(x => x.id === pilih)));
-        chip();
+        tombol();
     }
 
     return { mulai, ulang: () => pilih && pakai(pilih, true), sibuk: () => sibuk, lolos: kode => !cocok || cocok.has(kode) };

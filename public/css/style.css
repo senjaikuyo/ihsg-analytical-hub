@@ -84,8 +84,7 @@ button.baris:active,a.baris:active{background:var(--isian)}
 .fakta{display:grid;grid-template-columns:repeat(2,1fr);gap:14px 16px}
 .fakta b{display:block;font-size:17.5px;line-height:22px;font-weight:600}
 .fakta span{font-size:12px;line-height:16px;color:var(--tinta2)}
-.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -20px 12px;padding:2px 20px}
-.chips::-webkit-scrollbar{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
 .chip{flex:none;min-height:44px;padding:0 16px;border-radius:22px;background:var(--permukaan);box-shadow:inset 0 0 0 1px var(--garis);font-weight:600}
 .chip[aria-pressed=true]{background:var(--navy);color:var(--di-navy);box-shadow:none}
 
@@ -174,6 +173,16 @@ a.g:focus-visible{border-radius:11px}
 pre.rumus{white-space:pre-wrap;font:13px/20px ui-monospace,Consolas,monospace;margin:4px 0 12px}
 #form-rumus .isian{margin-bottom:12px}
 #form-rumus .tombol{margin-top:8px}
+
+.pemilih{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;margin-bottom:12px;padding:8px 18px;border-radius:24px;background:var(--permukaan);text-align:left}
+.pemilih .g{flex:1;min-width:0;display:flex;flex-direction:column}
+.pemilih .hl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pemilih svg{width:20px;height:20px;flex:none;transform:rotate(90deg)}
+.pilihan{box-shadow:inset 0 0 0 1px var(--garis);margin-bottom:12px}
+.pilihan button.baris{width:100%;text-align:left}
+.centang{width:22px;height:22px;flex:none;border-radius:11px;box-shadow:inset 0 0 0 2px var(--garis)}
+[aria-pressed=true]>.centang{box-shadow:inset 0 0 0 7px var(--utama)}
+.lembar{max-height:85vh;overflow-y:auto}
 
 @view-transition{navigation:auto}
 ::view-transition-old(root),::view-transition-new(root){animation:none}
