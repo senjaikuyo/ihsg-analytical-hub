@@ -30,3 +30,13 @@ Diuji 28 Des 2026, sekitar 23.00 WIB, dengan permintaan HTTP biasa.
 
 Catatan saham-id: repo pribadi pihak ketiga yang baru dibuat 20 Des 2026 dan tanpa lisensi,
 jadi bisa berhenti kapan saja. Datanya akhir hari.
+
+## Uji 29 Des 2026 (sekitar 00.00 WIB)
+
+| Sumber | Hasil |
+|---|---|
+| IPOT broker summary | HTTP 502. Pembacanya sudah dibuat dan lolos uji dengan halaman contoh fzn0x/idx |
+| TradingView scanner `TVC:ID01Y..ID30Y` | Jalan (tidak resmi). `ID02Y` tidak ada |
+| RSS CNBC Indonesia, Antara, Kontan, IDX Channel | Jalan |
+| RSS market.bisnis.com | HTTP 403 Cloudflare, tidak dipakai |
+| Yahoo setelah tengah malam | Harga tutup hari terakhir `.JK` kosong di data harian; diisi dari data per jam |

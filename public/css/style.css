@@ -169,6 +169,12 @@ a.g:focus-visible{border-radius:11px}
 .tambah .tombol{width:auto;padding:0 20px;min-height:48px;flex:none}
 .pesan{position:fixed;left:16px;right:16px;top:66px;max-width:520px;margin:0 auto;z-index:40;border-radius:22px;padding:14px 18px;font-weight:600;cursor:pointer}
 
+.isian textarea{display:block;width:100%;margin-top:4px;border:0;border-radius:19px;background:var(--isian);padding:12px 14px;font:14px/21px ui-monospace,Consolas,monospace;color:var(--tinta);resize:vertical}
+#info-rumus{margin-bottom:12px}
+pre.rumus{white-space:pre-wrap;font:13px/20px ui-monospace,Consolas,monospace;margin:4px 0 12px}
+#form-rumus .isian{margin-bottom:12px}
+#form-rumus .tombol{margin-top:8px}
+
 @view-transition{navigation:auto}
 ::view-transition-old(root),::view-transition-new(root){animation:none}
 ::view-transition-group(pil-tab),::view-transition-group(pil-pasar){animation-duration:.46s;animation-timing-function:cubic-bezier(.3,1.35,.5,1)}

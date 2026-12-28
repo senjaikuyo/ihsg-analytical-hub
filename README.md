@@ -14,7 +14,10 @@ python -m venv .venv
 
 Buka http://127.0.0.1:8010. Untuk HP di WiFi yang sama: `jalankan.py <IP-laptop>`.
 
-Data screener dan net asing adalah cuplikan: jalankan lagi kedua skrip `ambil_*` setelah bursa tutup.
+Uji mesin rumus: `.venv\Scripts\python scripts/cek_rumus.py`.
+
+Data screener, rumus, dan net asing adalah cuplikan: jalankan lagi kedua skrip `ambil_*` setelah bursa tutup.
 
 Sumber: Yahoo Finance (harga, fundamental), risan/saham-id (daftar emiten, net asing),
-widget TradingView (grafik). Catatan uji sumber ada di `docs/sumber-data.md`.
+widget TradingView (grafik), imbal hasil obligasi dari TradingView (titik akses tidak resmi,
+bisa berubah), RSS CNBC Indonesia, Antara, Kontan, IDX Channel (berita), Indo Premier (broker summary). Catatan uji sumber ada di `docs/sumber-data.md`.
