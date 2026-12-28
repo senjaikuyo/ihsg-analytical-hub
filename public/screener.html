@@ -15,7 +15,8 @@
         <div class="kepala"><h1 class="lt">Screener</h1><p class="sub" id="diperbarui">Memuat data</p></div>
         <section class="kartu" id="kosong" hidden><h2 class="t3">Data belum diambil</h2><p class="sub" style="margin-top:6px">Jalankan <b>scripts/ambil_screener.py</b> di folder proyek, lalu muat ulang halaman ini.</p></section>
         <div id="isi" hidden>
-            <button class="pemilih tekan" id="rumus" aria-haspopup="dialog"></button>
+            <div class="grup pilihan" id="rumus" role="group" aria-label="Pilih screener"></div>
+            <button class="tombol kedua tekan" id="tambah-rumus" style="margin-bottom:12px">Tambah rumus</button>
             <section class="kartu" id="info-rumus" hidden>
                 <p class="hl" id="status-rumus" role="status"></p>
                 <details><summary class="tautan">Lihat rumus</summary><pre class="rumus" id="isi-rumus"></pre></details>

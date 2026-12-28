@@ -38,31 +38,29 @@ const Rumus = (() => {
         return d;
     }
 
-    function tombol() {
-        const r = semua().find(x => x.id === pilih);
-        $('#rumus').innerHTML = `<span class="g"><span class="sub">Screener</span><span class="hl">${esc(r ? r.nama : 'Semua saham')}</span></span>${ikon('lanjut')}`;
+    /* Daftar screener tampil langsung; rumus buatan sendiri punya tombol hapus. */
+    function daftar() {
+        const baris = (id, nama, ket, sendiri) => `<div class="baris"><button class="g pilih" data-rumus="${esc(id)}" aria-pressed="${(pilih || '') === id}">
+            <span class="centang" aria-hidden="true"></span><span class="teks"><span class="hl">${esc(nama)}</span><span class="sub">${ket}</span></span></button>
+            ${sendiri ? `<button class="hapus" data-hapus="${esc(id)}" aria-label="Hapus ${esc(nama)}">${ikon('sampah')}</button>` : ''}</div>`;
+        $('#rumus').innerHTML = baris('', 'Semua saham', 'Tanpa rumus')
+            + semua().map(r => baris(r.id, r.nama, RUMUS_BAWAAN.includes(r) ? 'Bawaan' : 'Buatanmu', !RUMUS_BAWAAN.includes(r))).join('');
     }
 
-    function daftar() {
-        const baris = (id, nama, ket) => `<button class="baris" data-rumus="${esc(id)}" aria-pressed="${(pilih || '') === id}">
-            <span class="g"><span class="hl">${esc(nama)}</span><span class="sub">${ket}</span></span><span class="centang" aria-hidden="true"></span></button>`;
-        bukaLembar('Pilih screener', `<div class="grup pilihan">${baris('', 'Semua saham', 'Tanpa rumus')}
-            ${semua().map(r => baris(r.id, r.nama, RUMUS_BAWAAN.includes(r) ? 'Bawaan' : 'Buatanmu')).join('')}</div>
-            <button class="tombol tekan" data-baru>Tambah rumus</button>`);
-        $('#lembar .pilihan').onclick = e => {
-            const t = e.target.closest('[data-rumus]');
-            if (!t) return;
-            $('#lembar').close();
-            pakai(t.dataset.rumus);
-        };
-        $('#lembar [data-baru]').onclick = () => { $('#lembar').close(); sunting(null); };
+    function hapus(id) {
+        const r = baca().find(x => x.id === id);
+        if (!r || !confirm(`Hapus rumus "${r.nama}"?`)) return false;
+        tulis(baca().filter(x => x.id !== id));
+        if (pilih === id) pakai(null);
+        else daftar();
+        return true;
     }
 
     /* diam: hitung ulang setelah sinkron tanpa mengosongkan daftar. */
     async function pakai(id, diam = false) {
         const giliran = ++urutan;
         pilih = id || null;
-        tombol();
+        daftar();
         const r = semua().find(x => x.id === pilih);
         $('#info-rumus').hidden = !r;
         if (!r) { cocok = null; sibuk = false; gambar(); return; }
@@ -108,18 +106,19 @@ const Rumus = (() => {
             $('#lembar').close();
             pakai(baru.id);
         };
-        if (r) $('#hapus-rumus').onclick = () => {
-            if (!confirm(`Hapus rumus "${r.nama}"?`)) return;
-            tulis(baca().filter(x => x.id !== r.id));
-            $('#lembar').close();
-            pakai(null);
-        };
+        if (r) $('#hapus-rumus').onclick = () => { if (hapus(r.id)) $('#lembar').close(); };
     }
 
     function mulai() {
-        $('#rumus').addEventListener('click', daftar);
+        $('#rumus').addEventListener('click', e => {
+            const buang = e.target.closest('[data-hapus]');
+            if (buang) { hapus(buang.dataset.hapus); return; }
+            const t = e.target.closest('[data-rumus]');
+            if (t) pakai(t.dataset.rumus);
+        });
+        $('#tambah-rumus').addEventListener('click', () => sunting(null));
         $('#ubah-rumus').addEventListener('click', () => sunting(baca().find(x => x.id === pilih)));
-        tombol();
+        daftar();
     }
 
     return { mulai, ulang: () => pilih && pakai(pilih, true), sibuk: () => sibuk, lolos: kode => !cocok || cocok.has(kode) };
