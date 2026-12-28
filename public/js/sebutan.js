@@ -10,11 +10,14 @@
             $('#sebutan-ket').textContent = 'Belum bisa dimuat. Pastikan server di laptop menyala.';
             return;
         }
-        $('#sebutan-ket').textContent = `24 jam terakhir: ${d.pesan_telegram} pesan Telegram dan ${d.berita} berita. ${d.telegram || ''}`;
+        const publik = d.pesan_publik ? `, ${d.pesan_publik} dari kanal publik` : '';
+        $('#sebutan-ket').textContent = `24 jam terakhir: ${d.pesan_telegram} pesan Telegram${publik}, dan ${d.berita} berita. ${d.telegram || ''}`;
         $('#sebutan').hidden = !d.saham.length;
-        $('#sebutan').innerHTML = d.saham.map(s => `<a class="baris" href="saham.html?kode=${esc(s.kode)}">
-            <span class="g"><span class="hl">${esc(s.kode)}</span><span class="sub">${s.sumber.map(x => `${esc(x.nama)} ${x.jumlah}`).join(', ')}</span></span>
-            <span class="r num"><span class="hl">${s.jumlah}</span><span class="foot">sebutan</span></span></a>`).join('');
+        $('#sebutan').innerHTML = d.saham.map(s => `<div><a class="baris" href="saham.html?kode=${esc(s.kode)}">
+            <span class="g"><span class="hl">${esc(s.kode)}</span><span class="sub">${s.topik.length ? `Dibahas: ${s.topik.map(esc).join(', ')}` : 'Topik belum jelas'}</span></span>
+            <span class="r num"><span class="hl">${s.jumlah}</span><span class="foot">sebutan</span></span></a>
+            <details class="alasan"><summary>Lihat alasan</summary>${s.kutipan.map(k => `<blockquote><p>${esc(k.teks)}</p><cite>${esc(k.sumber)}</cite></blockquote>`).join('')}
+            <p class="foot">Sumber: ${s.sumber.map(x => `${esc(x.nama)} ${x.jumlah}`).join(', ')}</p></details></div>`).join('');
     }
     gambar();
     setInterval(() => document.hidden || gambar(), 600000);

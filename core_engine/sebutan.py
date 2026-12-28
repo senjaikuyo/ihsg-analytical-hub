@@ -43,16 +43,50 @@ def kode_dalam(teks, daftar):
     return {kode for tanda, kode in POLA.findall(teks or "") if kode in daftar and (tanda or kode not in KATA)}
 
 
+TOPIK = [(nama, re.compile(pola, re.I)) for nama, pola in [
+    ("Dividen", r"dividen"),
+    ("Kinerja", r"\blaba\b|\brugi\b|pendapatan|kinerja"),
+    ("Aksi korporasi", r"akuisisi|merger|rights? issue|private placement|stock split|buyback|tender offer|\bIPO\b"),
+    ("Teknikal", r"breakout|target price|\bTP\b|\bARA\b|\bARB\b|support|resist"),
+    ("Pengumuman bursa", r"suspensi|suspend|\bUMA\b|unusual market"),
+    ("Asing dan bandar", r"\basing\b|bandar|akumulasi|distribusi|net (buy|sell)"),
+]]
+
+
+def kutip(teks, kode, batas=160):
+    """Potongan pendek di sekitar kode saham, tanpa tautan."""
+    teks = " ".join(re.sub(r"https?://\S+", "", teks).split())
+    if len(teks) <= batas:
+        return teks
+    awal = max(0, teks.find(kode) - batas // 3)
+    potong = teks[awal:awal + batas].strip()
+    return ("..." if awal else "") + potong + ("..." if awal + batas < len(teks) else "")
+
+
 def hitung(teks_bersumber, daftar, batas=20):
     """[(sumber, teks)] menjadi daftar saham, diurutkan dari yang paling sering disebut."""
-    jumlah, sumber = Counter(), defaultdict(Counter)
-    for nama, teks in teks_bersumber:
-        for kode in kode_dalam(teks, daftar):
+    jumlah, sumber, sebutan = Counter(), defaultdict(Counter), defaultdict(list)
+    for nama, teks in dict.fromkeys(teks_bersumber):  # kanal yang terbaca dua jalan dihitung sekali
+        kode_pesan = kode_dalam(teks, daftar)
+        for kode in kode_pesan:
             jumlah[kode] += 1
             sumber[kode][nama] += 1
-    urut = sorted(jumlah.items(), key=lambda x: (-x[1], x[0]))[:batas]
-    return [{"kode": k, "jumlah": n, "sumber": [{"nama": s, "jumlah": m} for s, m in sumber[k].most_common()]}
-            for k, n in urut]
+            sebutan[kode].append((len(kode_pesan), nama, teks))
+    hasil = []
+    for k, n in sorted(jumlah.items(), key=lambda x: (-x[1], x[0]))[:batas]:
+        topik = Counter(t for _, _, teks in sebutan[k] for t, pola in TOPIK if pola.search(teks))
+        # Pesan yang hanya membahas sedikit saham lebih menjelaskan daripada daftar panjang.
+        kutipan, terpakai = [], set()
+        for _, nama, teks in sorted(sebutan[k], key=lambda x: x[0]):
+            potongan = kutip(teks, k)
+            if nama not in terpakai and potongan not in [x["teks"] for x in kutipan]:
+                kutipan.append({"sumber": nama, "teks": potongan})
+                terpakai.add(nama)
+            if len(kutipan) == 2:
+                break
+        hasil.append({"kode": k, "jumlah": n, "topik": [t for t, _ in topik.most_common(2)], "kutipan": kutipan,
+                      "sumber": [{"nama": s, "jumlah": m} for s, m in sumber[k].most_common()]})
+    return hasil
 
 
 _kunci = threading.Lock()
