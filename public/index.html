@@ -26,12 +26,22 @@
                 <p class="foot" style="padding:12px 4px 0">Skor dihitung otomatis dari indikator teknikal, bukan saran investasi.</p>
             </div>
         </div>
+        <div id="ringkasan" class="sempit" hidden>
+            <div class="sech"><h2 class="t2">Saham hari ini</h2></div>
+            <section class="kartu fakta" id="lebar" aria-label="Jumlah saham naik dan turun"></section>
+            <div class="chips" id="pilih-daftar" role="group" aria-label="Jenis daftar"></div>
+            <div class="grup" id="teratas"></div>
+            <p class="foot" style="padding:12px 4px 0">Daftar naik dan turun hanya saham dengan nilai transaksi Rp1 miliar ke atas.</p>
+        </div>
     </main>
     <script src="js/ui.js"></script>
+    <script src="data/screener.js" onerror="this.remove()"></script>
     <script src="js/pantau.js"></script>
     <script src="js/tv.js"></script>
     <script src="js/contoh.js"></script>
     <script src="js/market.js"></script>
     <script src="js/main.js"></script>
+    <script src="js/ringkasan.js"></script>
+    <script src="js/sinkron.js"></script>
 </body>
 </html>
