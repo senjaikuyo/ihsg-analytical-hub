@@ -28,7 +28,10 @@ and value > 5b` }
 const Rumus = (() => {
     const baca = () => { try { return JSON.parse(localStorage.getItem('rumus')) || []; } catch (e) { return []; } };
     const tulis = d => { try { localStorage.setItem('rumus', JSON.stringify(d)); } catch (e) { /* diblokir */ } };
-    const semua = () => [...RUMUS_BAWAAN, ...baca()];
+    /* Rumus bawaan yang dihapus hanya disembunyikan di perangkat ini, bisa dikembalikan. */
+    const disembunyikan = () => { try { return JSON.parse(localStorage.getItem('rumus-sembunyi')) || []; } catch (e) { return []; } };
+    const sembunyikan = d => { try { localStorage.setItem('rumus-sembunyi', JSON.stringify(d)); } catch (e) { /* diblokir */ } };
+    const semua = () => [...RUMUS_BAWAAN.filter(r => !disembunyikan().includes(r.id)), ...baca()];
     let pilih = null, cocok = null, urutan = 0, sibuk = false;
 
     async function jalankan(teks) {
@@ -44,13 +47,15 @@ const Rumus = (() => {
             <span class="centang" aria-hidden="true"></span><span class="teks"><span class="hl">${esc(nama)}</span><span class="sub">${ket}</span></span></button>
             ${sendiri ? `<button class="hapus" data-hapus="${esc(id)}" aria-label="Hapus ${esc(nama)}">${ikon('sampah')}</button>` : ''}</div>`;
         $('#rumus').innerHTML = baris('', 'Semua saham', 'Tanpa rumus')
-            + semua().map(r => baris(r.id, r.nama, RUMUS_BAWAAN.includes(r) ? 'Bawaan' : 'Buatanmu', !RUMUS_BAWAAN.includes(r))).join('');
+            + semua().map(r => baris(r.id, r.nama, RUMUS_BAWAAN.includes(r) ? 'Bawaan' : 'Buatanmu', true)).join('');
+        $('#pulihkan').hidden = !disembunyikan().length;
     }
 
     function hapus(id) {
-        const r = baca().find(x => x.id === id);
+        const r = semua().find(x => x.id === id);
         if (!r || !confirm(`Hapus rumus "${r.nama}"?`)) return false;
-        tulis(baca().filter(x => x.id !== id));
+        if (RUMUS_BAWAAN.includes(r)) sembunyikan([...disembunyikan(), id]);
+        else tulis(baca().filter(x => x.id !== id));
         if (pilih === id) pakai(null);
         else daftar();
         return true;
@@ -117,6 +122,7 @@ const Rumus = (() => {
             if (t) pakai(t.dataset.rumus);
         });
         $('#tambah-rumus').addEventListener('click', () => sunting(null));
+        $('#pulihkan').addEventListener('click', () => { sembunyikan([]); daftar(); });
         $('#ubah-rumus').addEventListener('click', () => sunting(baca().find(x => x.id === pilih)));
         daftar();
     }
