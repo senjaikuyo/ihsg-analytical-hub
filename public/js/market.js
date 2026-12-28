@@ -1,7 +1,7 @@
 /* Ambil analisis IHSG dari API; kalau gagal, jatuh ke data contoh. */
 const Pasar = (() => {
-    const lokal = ['localhost', '127.0.0.1', ''].includes(location.hostname);
-    const API = lokal ? 'http://127.0.0.1:5000/api/v1/market/analysis' : '/api/v1/market/analysis';
+    /* Dibuka langsung dari file: coba server laptop. Selain itu API satu alamat dengan halaman. */
+    const API = (location.protocol === 'file:' ? 'http://127.0.0.1:8010' : '') + '/api/v1/market/analysis';
 
     async function ambil() {
         if (Setelan.nilai.contoh) return { data: Contoh.analisis, contoh: true };
@@ -17,15 +17,6 @@ const Pasar = (() => {
         } finally {
             clearTimeout(waktu);
         }
-    }
-
-    /* API mengirim 5 hari tanpa tanggal; hari baru ditandai jam yang mundur. */
-    function sesi(intraday) {
-        return intraday.reduce((hari, t, i) => {
-            if (!i || t.time <= intraday[i - 1].time) hari.push([]);
-            hari[hari.length - 1].push({ label: t.time, nilai: t.price });
-            return hari;
-        }, []);
     }
 
     /* Tombol muat ulang, kotak status, dan segarkan otomatis. */
@@ -54,5 +45,5 @@ const Pasar = (() => {
         segarkan();
     }
 
-    return { pantau, sesi };
+    return { pantau };
 })();

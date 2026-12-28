@@ -26,6 +26,9 @@ def calculate_intraday_volatility(intraday_df):
     """
     if len(intraday_df) == 0:
         return 0
+    # Data intraday berisi beberapa hari; hanya hari terakhir yang dihitung.
+    hari_ini = intraday_df.index[-1].date()
+    intraday_df = intraday_df[intraday_df.index.date == hari_ini]
     today_high = intraday_df['High'].max()
     today_low = intraday_df['Low'].min()
     today_open = intraday_df['Open'].iloc[0]

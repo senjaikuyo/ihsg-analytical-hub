@@ -19,9 +19,11 @@ def fetch_ihsg_data():
         if isinstance(intraday_df.columns, pd.MultiIndex):
             intraday_df.columns = intraday_df.columns.droplevel(1)
 
-        # Hapus volume nol
-        daily_df = daily_df[daily_df['Volume'] > 0]
-        intraday_df = intraday_df[intraday_df['Volume'] > 0]
+        # Yahoo sering melaporkan volume 0 untuk indeks (semua bar 5 menit, dan bar
+        # harian terbaru). Yang dibuang hanya baris tanpa harga atau tanpa perdagangan.
+        intraday_df = intraday_df.dropna(subset=['Close'])
+        daily_df = daily_df.dropna(subset=['Close'])
+        daily_df = daily_df[(daily_df['Volume'] > 0) | (daily_df['High'] > daily_df['Low'])]
         
         # Forward fill untuk data hilang kecil
         daily_df = daily_df.ffill()

@@ -3,4 +3,3 @@ flask-cors
 yfinance
 pandas
 numpy
-pandas-ta

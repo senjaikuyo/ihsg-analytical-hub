@@ -2,3 +2,4 @@
 .data/
 public/data/
 __pycache__/
+.venv/

@@ -1,0 +1,86 @@
+"""Rute data per saham: detail perusahaan dan harga untuk pantauan."""
+import re
+import time
+
+import pandas as pd
+import yfinance as yf
+from flask import Blueprint, jsonify, request
+
+from core_engine.ringkas import ringkas, unduh_harian
+
+bp = Blueprint("saham", __name__)
+KODE = re.compile(r"^[A-Z0-9]{4,6}$")
+_cache = {}
+
+
+def cache(kunci, umur, buat):
+    simpanan = _cache.get(kunci)
+    if simpanan and time.time() - simpanan[0] < umur:
+        return simpanan[1]
+    nilai = buat()
+    _cache[kunci] = (time.time(), nilai)
+    return nilai
+
+
+def angka(x):
+    return None if x is None or pd.isna(x) else float(x)
+
+
+def tabel(df, peta, tahun=4):
+    if df is None or df.empty:
+        return []
+    return [{"tahun": kolom.year, **{nama: angka(df.at[baris, kolom]) if baris in df.index else None
+                                    for nama, baris in peta.items()}}
+            for kolom in list(df.columns)[:tahun]]
+
+
+def detail(kode):
+    t = yf.Ticker(f"{kode}.JK")
+    info = t.info
+    if not info.get("longName"):
+        raise LookupError(kode)
+    dividen = t.dividends
+    return {
+        "kode": kode,
+        "nama": info.get("longName"),
+        "sektor": info.get("sector"),
+        "industri": info.get("industry"),
+        "profil": info.get("longBusinessSummary"),
+        "situs": info.get("website"),
+        "mata_uang": info.get("financialCurrency"),
+        "kapitalisasi": info.get("marketCap"),
+        "per": angka(info.get("trailingPE")),
+        "pbv": angka(info.get("priceToBook")),
+        "roe": angka(info.get("returnOnEquity")),
+        "yield": angka(info.get("dividendYield")),
+        "laba_rugi": tabel(t.income_stmt, {"pendapatan": "Total Revenue", "laba": "Net Income"}),
+        "neraca": tabel(t.balance_sheet, {"aset": "Total Assets", "ekuitas": "Stockholders Equity", "utang": "Total Debt"}),
+        "dividen": [{"tanggal": d.strftime("%Y-%m-%d"), "per_saham": float(v)} for d, v in dividen.tail(6).items()][::-1],
+    }
+
+
+@bp.get("/api/v1/saham/<kode>")
+def rute_detail(kode):
+    kode = kode.upper()
+    if not KODE.match(kode):
+        return jsonify({"pesan": "Kode saham tidak sah"}), 400
+    try:
+        return jsonify(cache(("detail", kode), 6 * 3600, lambda: detail(kode)))
+    except LookupError:
+        return jsonify({"pesan": "Saham tidak ditemukan di Yahoo Finance"}), 404
+    except Exception as e:  # yfinance bisa gagal dengan banyak cara
+        print(f"detail {kode}: {e}")
+        return jsonify({"pesan": "Gagal mengambil data dari Yahoo Finance"}), 502
+
+
+@bp.get("/api/v1/harga")
+def rute_harga():
+    kode = tuple(sorted({k for k in request.args.get("kode", "").upper().split(",") if KODE.match(k)}))[:50]
+    if not kode:
+        return jsonify({})
+    try:
+        return jsonify(cache(("harga", kode), 110,
+                             lambda: {k: ringkas(df) for k, df in unduh_harian(kode).items()}))
+    except Exception as e:
+        print(f"harga: {e}")
+        return jsonify({"pesan": "Gagal mengambil harga"}), 502
