@@ -12,7 +12,7 @@ function saring() {
     const batas = id => [nilaiInput(`${id}-min`), nilaiInput(`${id}-maks`)];
     const harga = batas('harga'), persen = batas('persen'), rsi = batas('rsi');
 
-    return window.SCREENER.saham.filter(s =>
+    return window.SCREENER.saham.filter(s => Rumus.lolos(s.kode) &&
         (!cari || s.kode.includes(cari) || s.nama.toUpperCase().includes(cari)) &&
         (!sektor || s.sektor === sektor) &&
         dalam(s.harga, ...harga) && dalam(s.persen, ...persen) && dalam(s.rsi, ...rsi) &&
@@ -42,6 +42,7 @@ if (window.SCREENER) {
     $('#kosongkan').addEventListener('click', () => { $('#formulir').reset(); tampil = PER_HALAMAN; gambar(); });
     $('#formulir').addEventListener('submit', e => e.preventDefault());
     $('#lagi').addEventListener('click', () => { tampil += PER_HALAMAN; gambar(); });
+    Rumus.mulai();
     gambar();
 } else {
     $('#diperbarui').textContent = 'Belum ada data';

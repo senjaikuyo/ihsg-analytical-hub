@@ -1,0 +1,100 @@
+/* Screener rumus: dua bawaan dan buatan sendiri (tersimpan di perangkat ini). */
+const RUMUS_BAWAAN = [
+    { id: 'ara', nama: 'ARA', rumus: `weekly stoch_k(10, 5) <= 10
+and weekly stoch_d(10, 5, 5) <= 20
+and weekly stoch_k(10, 5) < weekly stoch_d(10, 5, 5)
+and weekly sma(50) > weekly sma(20)
+and weekly sma(20) > weekly sma(100)
+and weekly sma(100) > weekly sma(5)
+and weekly close < weekly sma(5)` },
+    { id: 'screener-2', nama: 'Screener 2', rumus: `prev close < prev open*0.97
+and open < prev close
+and close > prev close+(prev open- prev close)/2
+and value > 1b
+and price > 60
+and price < 500
+and code not contains "_"` }
+];
+const Rumus = (() => {
+    const baca = () => { try { return JSON.parse(localStorage.getItem('rumus')) || []; } catch (e) { return []; } };
+    const tulis = d => { try { localStorage.setItem('rumus', JSON.stringify(d)); } catch (e) { /* diblokir */ } };
+    const semua = () => [...RUMUS_BAWAAN, ...baca()];
+    let pilih = null, cocok = null, urutan = 0;
+
+    async function jalankan(teks) {
+        const res = await fetch('/api/v1/rumus', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rumus: teks }) });
+        const d = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(d.pesan || 'Server data belum tersambung.');
+        return d;
+    }
+
+    function chip() {
+        $('#rumus').innerHTML = `<button class="chip tekan" data-rumus="" aria-pressed="${!pilih}">Semua</button>`
+            + semua().map(r => `<button class="chip tekan" data-rumus="${esc(r.id)}" aria-pressed="${pilih === r.id}">${esc(r.nama)}</button>`).join('')
+            + '<button class="chip tekan" data-baru>Tambah rumus</button>';
+    }
+
+    async function pakai(id) {
+        const giliran = ++urutan;
+        pilih = id || null;
+        chip();
+        const r = semua().find(x => x.id === pilih);
+        $('#info-rumus').hidden = !r;
+        if (!r) { cocok = null; gambar(); return; }
+        cocok = new Set();
+        $('#status-rumus').textContent = 'Menghitung semua saham';
+        $('#isi-rumus').textContent = r.rumus;
+        $('#ubah-rumus').hidden = RUMUS_BAWAAN.includes(r);
+        gambar();
+        try {
+            const d = await jalankan(r.rumus);
+            if (giliran !== urutan) return;
+            cocok = new Set(d.cocok);
+            $('#status-rumus').textContent = `${r.nama}: ${d.cocok.length} dari ${d.diperiksa} saham, data ${tanggalPendek(d.tanggal)}`;
+        } catch (e) {
+            if (giliran !== urutan) return;
+            $('#status-rumus').textContent = e.message;
+        }
+        tampil = PER_HALAMAN;
+        gambar();
+    }
+
+    function sunting(r) {
+        bukaLembar(r ? 'Ubah rumus' : 'Tambah rumus', `<form id="form-rumus">
+            <label class="isian">Nama<input name="nama" maxlength="30" required value="${r ? esc(r.nama) : ''}"></label>
+            <label class="isian">Rumus<textarea name="rumus" rows="8" required spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="close > sma(20) and value > 1b">${r ? esc(r.rumus) : ''}</textarea></label>
+            <p class="foot">Bisa dipakai: open, high, low, close, price, volume, value, sma, ema, rsi, stoch_k, stoch_d, macd, hhv, llv, prev, weekly, monthly, and, or, not.</p>
+            <p class="foot turun" id="salah-rumus" role="alert"></p>
+            <button class="tombol tekan">Simpan dan jalankan</button>
+            ${r ? '<button type="button" class="tombol kedua tekan" id="hapus-rumus">Hapus</button>' : ''}</form>`);
+        const form = $('#form-rumus');
+        form.onsubmit = async e => {
+            e.preventDefault();
+            const f = new FormData(form), baru = { id: r ? r.id : `u${Date.now()}`, nama: f.get('nama').trim(), rumus: f.get('rumus').trim() };
+            $('#salah-rumus').textContent = 'Memeriksa rumus';
+            try { await jalankan(baru.rumus); }
+            catch (err) { $('#salah-rumus').textContent = err.message; return; }
+            tulis([...baca().filter(x => x.id !== baru.id), baru]);
+            $('#lembar').close();
+            pakai(baru.id);
+        };
+        if (r) $('#hapus-rumus').onclick = () => {
+            if (!confirm(`Hapus rumus "${r.nama}"?`)) return;
+            tulis(baca().filter(x => x.id !== r.id));
+            $('#lembar').close();
+            pakai(null);
+        };
+    }
+
+    function mulai() {
+        $('#rumus').addEventListener('click', e => {
+            if (e.target.closest('[data-baru]')) return sunting(null);
+            const t = e.target.closest('[data-rumus]');
+            if (t) pakai(t.dataset.rumus);
+        });
+        $('#ubah-rumus').addEventListener('click', () => sunting(baca().find(x => x.id === pilih)));
+        chip();
+    }
+
+    return { mulai, lolos: kode => !cocok || cocok.has(kode) };
+})();
