@@ -65,6 +65,23 @@ function pasangKerangka() {
     gulir();
 }
 
+const tanggalPendek = t => new Date(`${t}T00:00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+
+/* Ambil JSON dari server, dengan keadaan memuat, gagal, dan coba lagi di elemen sasaran. */
+async function ambilData(url, sasaran, pakai) {
+    const el = $(sasaran);
+    el.innerHTML = '<div class="baris"><span class="tulang" style="width:100%"></span></div>';
+    try {
+        const res = await fetch(url);
+        const d = await res.json().catch(() => null);
+        if (!res.ok || !d) throw new Error(d?.pesan || 'Server data belum tersambung.');
+        pakai(d);
+    } catch (e) {
+        el.innerHTML = `<div class="baris"><span class="g sub">${esc(e.message === 'Failed to fetch' ? 'Server data belum tersambung.' : e.message)}</span><button class="chip tekan">Coba lagi</button></div>`;
+        el.querySelector('button').onclick = () => ambilData(url, sasaran, pakai);
+    }
+}
+
 /* Sheet kaca; <dialog> sudah menangani fokus dan tombol Esc. */
 function bukaLembar(judul, isi) {
     let d = $('#lembar');

@@ -1,0 +1,170 @@
+"""Rute pasar: indeks global, obligasi, berita, rumus screener, dan broker summary."""
+import html
+import json
+import re
+import urllib.request
+import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date, datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
+
+import yfinance as yf
+from flask import Blueprint, jsonify, request
+
+from api.saham import KODE, cache
+from core_engine import broker, riwayat
+from core_engine.rumus import SalahRumus, susun
+
+bp = Blueprint("pasar", __name__)
+WIB = timezone(timedelta(hours=7))
+
+INDEKS = [("^GSPC", "S&P 500", "Amerika"), ("^DJI", "Dow Jones", "Amerika"), ("^IXIC", "Nasdaq", "Amerika"),
+          ("^N225", "Nikkei 225", "Asia"), ("^HSI", "Hang Seng", "Asia"), ("^STI", "Straits Times", "Asia"),
+          ("^KS11", "KOSPI", "Asia"), ("^FTSE", "FTSE 100", "Eropa"), ("^GDAXI", "DAX", "Eropa")]
+SBN = [1, 3, 5, 10, 15, 20, 30]
+PEMBANDING = [("US02Y", "US Treasury 2 tahun", "Amerika Serikat"), ("US10Y", "US Treasury 10 tahun", "Amerika Serikat"),
+              ("JP10Y", "Obligasi Jepang 10 tahun", "Jepang"), ("MY10Y", "Obligasi Malaysia 10 tahun", "Malaysia"),
+              ("IN10Y", "Obligasi India 10 tahun", "India")]
+RSS = [("CNBC Indonesia", "https://www.cnbcindonesia.com/market/rss"),
+       ("Antara", "https://www.antaranews.com/rss/ekonomi-bursa.xml"),
+       ("Kontan", "https://investasi.kontan.co.id/rss"),
+       ("IDX Channel", "https://www.idxchannel.com/rss/market-news")]
+
+
+def unduh(url, batas=3_000_000):
+    permintaan = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(permintaan, timeout=20) as r:
+        return r.read(batas)
+
+
+def gagal(pesan, status=502):
+    return jsonify({"pesan": pesan}), status
+
+
+def global_():
+    data = yf.download([s for s, _, _ in INDEKS], period="2mo", interval="1d", group_by="ticker",
+                       auto_adjust=False, progress=False)
+    hasil = []
+    for simbol, nama, wilayah in INDEKS:
+        tutup = data[simbol]["Close"].dropna().tail(24) if simbol in data.columns.get_level_values(0) else []
+        if len(tutup) < 2:
+            continue
+        hasil.append({"nama": nama, "wilayah": wilayah, "nilai": float(tutup.iloc[-1]),
+                      "persen": float((tutup.iloc[-1] / tutup.iloc[-2] - 1) * 100),
+                      "tanggal": tutup.index[-1].strftime("%Y-%m-%d"), "deret": [round(float(x), 2) for x in tutup]})
+    if not hasil:
+        raise RuntimeError("kosong")
+    return hasil
+
+
+def yield_(simbol):
+    try:
+        d = json.loads(unduh(f"https://scanner.tradingview.com/symbol?symbol=TVC:{simbol}&fields=close,change_abs", 10_000))
+        return {"yld": float(d["close"]), "bps": round(float(d.get("change_abs") or 0) * 100, 1)}
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        print(f"yield {simbol}: {e}")
+        return None
+
+
+def obligasi():
+    simbol = [f"ID{n:02d}Y" for n in SBN] + [s for s, _, _ in PEMBANDING]
+    with ThreadPoolExecutor(6) as kolam:
+        nilai = dict(zip(simbol, kolam.map(yield_, simbol)))
+    sbn = [{"tenor": n, "nama": f"SBN {n} tahun", "negara": "Indonesia", **v}
+           for n in SBN if (v := nilai[f"ID{n:02d}Y"])]
+    lain = [{"nama": nama, "negara": negara, **v} for s, nama, negara in PEMBANDING if (v := nilai[s])]
+    if not sbn:
+        raise RuntimeError("kosong")
+    return {"sbn": sbn, "pembanding": lain, "diambil": datetime.now(WIB).strftime("%H.%M")}
+
+
+def bersih(teks, batas):
+    teks = html.unescape(re.sub(r"<[^>]*>", " ", html.unescape(teks or "")))
+    teks = " ".join(teks.split())
+    return teks if len(teks) <= batas else teks[:batas].rsplit(" ", 1)[0] + "..."
+
+
+def umpan(sumber, url):
+    try:
+        akar = ET.fromstring(unduh(url).strip())
+    except (OSError, ET.ParseError) as e:
+        print(f"rss {sumber}: {e}")
+        return []
+    hasil = []
+    for item in akar.iter("item"):
+        tautan = (item.findtext("link") or "").strip()
+        try:
+            waktu = parsedate_to_datetime(item.findtext("pubDate"))
+            waktu = waktu if waktu.tzinfo else waktu.replace(tzinfo=WIB)
+        except (TypeError, ValueError):
+            continue
+        judul = bersih(item.findtext("title"), 200)
+        if judul and tautan.startswith("https://"):
+            hasil.append({"sumber": sumber, "judul": judul, "ringkas": bersih(item.findtext("description"), 220),
+                          "tautan": tautan, "waktu": waktu.astimezone(WIB).isoformat()})
+    return hasil[:20]
+
+
+def berita():
+    with ThreadPoolExecutor(4) as kolam:
+        semua = [b for daftar in kolam.map(lambda x: umpan(*x), RSS) for b in daftar]
+    if not semua:
+        raise RuntimeError("kosong")
+    return sorted(semua, key=lambda b: b["waktu"], reverse=True)[:60]
+
+
+def rute_cache(nama, umur, buat, pesan):
+    try:
+        return jsonify(cache((nama,), umur, buat))
+    except Exception as e:  # sumber luar bisa gagal dengan banyak cara
+        print(f"{nama}: {e}")
+        return gagal(pesan)
+
+
+@bp.get("/api/v1/global")
+def rute_global():
+    return rute_cache("global", 300, global_, "Gagal mengambil indeks dari Yahoo Finance.")
+
+
+@bp.get("/api/v1/obligasi")
+def rute_obligasi():
+    return rute_cache("obligasi", 300, obligasi, "Gagal mengambil imbal hasil dari TradingView.")
+
+
+@bp.get("/api/v1/berita")
+def rute_berita():
+    return rute_cache("berita", 300, berita, "Gagal mengambil berita.")
+
+
+@bp.post("/api/v1/rumus")
+def rute_rumus():
+    isi = request.get_json(silent=True) or {}
+    try:
+        uji = susun(str(isi.get("rumus", "")))
+        data = riwayat.muat()
+        if not data:
+            return gagal("Riwayat harga belum diambil. Jalankan scripts/ambil_screener.py.", 503)
+        tanggal, saham = data
+        return jsonify({"tanggal": tanggal, "diperiksa": len(saham), "cocok": [s.kode for s in saham if uji(s)]})
+    except SalahRumus as e:
+        return gagal(str(e), 400)
+
+
+@bp.get("/api/v1/bandar/<kode>")
+def rute_bandar(kode):
+    kode = kode.upper()
+    hari = request.args.get("hari", "1")
+    if not KODE.match(kode) or hari not in ("1", "5", "20"):
+        return gagal("Permintaan tidak sah.", 400)
+    data = riwayat.muat()
+    saham = next((s for s in data[1] if s.kode == kode), None) if data else None
+    sesi = [t.date() for t in saham.bingkai("D").index[-int(hari):]] if saham else [date.today()]
+
+    def coba():
+        try:
+            return {**broker.ambil(kode, sesi[0], sesi[-1]), "mulai": str(sesi[0]), "akhir": str(sesi[-1])}
+        except broker.TidakTersedia as e:
+            return {"galat": str(e)}
+
+    hasil = cache(("bandar", kode, hari), 600, coba)
+    return (gagal(hasil["galat"], 503) if "galat" in hasil else jsonify(hasil))

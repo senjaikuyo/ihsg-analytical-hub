@@ -11,10 +11,12 @@ from core_engine.fetcher import fetch_ihsg_data
 from core_engine.indicators import append_indicators
 from core_engine.strategy import analyze_strategy
 from api.saham import bp as rute_saham
+from api.pasar import bp as rute_pasar
 
 app = Flask(__name__)
 CORS(app)  # Buka CORS agar frontend HTML murni bisa hit API
 app.register_blueprint(rute_saham)
+app.register_blueprint(rute_pasar)
 
 # Simple memory cache untuk mencegah YFinance IP Banning
 cache = {
