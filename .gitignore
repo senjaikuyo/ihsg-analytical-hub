@@ -1,0 +1,4 @@
+# data unduhan dan hasil olahan, tidak ikut repo
+.data/
+public/data/
+__pycache__/

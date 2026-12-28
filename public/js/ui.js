@@ -17,13 +17,14 @@ const arah = n => (n > 0 ? 'naik' : n < 0 ? 'turun' : '');
 
 const MENU = [
     { id: 'index', file: 'index.html', nama: 'Pasar' },
+    { id: 'asing', file: 'asing.html', nama: 'Asing' },
     { id: 'global', file: 'global.html', nama: 'Global' },
     { id: 'bonds', file: 'bonds.html', nama: 'Obligasi' },
     { id: 'charts', file: 'charts.html', nama: 'Grafik' },
     { id: 'news', file: 'news.html', nama: 'Berita' },
     { id: 'settings', file: 'settings.html', nama: 'Setelan' }
 ];
-const PASAR = ['index', 'global', 'bonds'];
+const PASAR = ['index', 'asing', 'global', 'bonds'];
 
 function pasangKerangka() {
     const id = document.body.dataset.page;
@@ -45,8 +46,10 @@ function pasangKerangka() {
             `<a href="${file}"${aktif(t === id || (t === 'index' && PASAR.includes(id)))}>${ikon(ik)}<span>${nama}</span></a>`).join('')}</nav>`);
 
     if (PASAR.includes(id)) {
-        $('.halaman').insertAdjacentHTML('afterbegin', `<nav class="seg pasar kaca" aria-label="Jenis pasar">${PASAR.map((p, i) =>
-            `<a href="${MENU[i].file}"${aktif(p === id)}>${['IHSG', 'Global', 'Obligasi'][i]}</a>`).join('')}</nav>`);
+        $('.halaman').insertAdjacentHTML('afterbegin', `<nav class="seg pasar kaca" aria-label="Jenis pasar">${PASAR.map(p => {
+            const m = MENU.find(x => x.id === p);
+            return `<a href="${m.file}"${aktif(p === id)}>${p === 'index' ? 'IHSG' : m.nama}</a>`;
+        }).join('')}</nav>`);
     }
     const gulir = () => {
         document.body.classList.toggle('gulir', scrollY > 4);
