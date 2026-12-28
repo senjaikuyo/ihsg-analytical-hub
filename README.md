@@ -18,6 +18,14 @@ Uji mesin rumus: `.venv\Scripts\python scripts/cek_rumus.py`.
 
 Di Windows cukup klik dua kali `jalankan-hp.bat`.
 
+## Fitur
+
+- Pasar: IHSG, skor strategi, saham naik, turun, dan teramai.
+- Screener: saringan, net asing, rumus bawaan dan buatan sendiri.
+- Detail saham: grafik, fundamental, net asing, bandarmologi (menunggu sumber).
+- Pantauan: daftar saham, peringatan, dan portofolio (tersimpan per perangkat).
+- Grafik, Global, Obligasi, Berita.
+
 ## Sinkron otomatis
 
 Selama `jalankan.py` menyala:

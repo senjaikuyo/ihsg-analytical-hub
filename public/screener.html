@@ -31,8 +31,9 @@
                     <label class="isian">Posisi harga<select id="posisi"><option value="">Semua</option><option value="&gt;sma20">Di atas SMA 20</option><option value="&lt;sma20">Di bawah SMA 20</option><option value="&gt;sma50">Di atas SMA 50</option><option value="&lt;sma50">Di bawah SMA 50</option></select></label>
                     <label class="isian">Strategi<select id="strategi"><option value="bsjp">BSJP</option><option value="daytrade">Daytrade</option><option value="swing">Swing</option></select></label>
                     <label class="isian">Skor minimal<input id="skor" type="number" step="any" inputmode="decimal"></label>
+                    <label class="isian">Asing 5 hari<select id="asing"><option value="">Semua</option><option value="beli">Beli bersih</option><option value="jual">Jual bersih</option></select></label>
                     <label class="isian">Sektor<select id="sektor"><option value="">Semua</option></select></label>
-                    <label class="isian">Urutkan<select id="urut"><option value="nilai">Nilai transaksi</option><option value="persen">Perubahan</option><option value="volume">Volume</option><option value="rsi">RSI</option><option value="bsjp">Skor BSJP</option><option value="daytrade">Skor Daytrade</option><option value="swing">Skor Swing</option><option value="kode">Kode</option></select></label>
+                    <label class="isian">Urutkan<select id="urut"><option value="nilai">Nilai transaksi</option><option value="persen">Perubahan</option><option value="volume">Volume</option><option value="rsi">RSI</option><option value="bsjp">Skor BSJP</option><option value="daytrade">Skor Daytrade</option><option value="swing">Skor Swing</option><option value="asing">Net asing 5 hari</option><option value="kode">Kode</option></select></label>
                     <button type="button" class="tombol kedua tekan" id="kosongkan" style="grid-column:1/-1">Kosongkan saringan</button>
                 </form>
             </details>
@@ -42,6 +43,7 @@
         </div>
     </main>
     <script src="js/ui.js"></script>
+    <script src="data/asing.js" onerror="this.remove()"></script>
     <script src="data/screener.js" onerror="this.remove()"></script>
     <script src="js/pantau.js"></script>
     <script src="js/rumus.js"></script>
