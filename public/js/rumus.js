@@ -19,7 +19,7 @@ const Rumus = (() => {
     const baca = () => { try { return JSON.parse(localStorage.getItem('rumus')) || []; } catch (e) { return []; } };
     const tulis = d => { try { localStorage.setItem('rumus', JSON.stringify(d)); } catch (e) { /* diblokir */ } };
     const semua = () => [...RUMUS_BAWAAN, ...baca()];
-    let pilih = null, cocok = null, urutan = 0;
+    let pilih = null, cocok = null, urutan = 0, sibuk = false;
 
     async function jalankan(teks) {
         const res = await fetch('/api/v1/rumus', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rumus: teks }) });
@@ -40,7 +40,8 @@ const Rumus = (() => {
         chip();
         const r = semua().find(x => x.id === pilih);
         $('#info-rumus').hidden = !r;
-        if (!r) { cocok = null; gambar(); return; }
+        if (!r) { cocok = null; sibuk = false; gambar(); return; }
+        sibuk = true;
         cocok = new Set();
         $('#status-rumus').textContent = 'Menghitung semua saham';
         $('#isi-rumus').textContent = r.rumus;
@@ -49,10 +50,12 @@ const Rumus = (() => {
         try {
             const d = await jalankan(r.rumus);
             if (giliran !== urutan) return;
+            sibuk = false;
             cocok = new Set(d.cocok);
             $('#status-rumus').textContent = `${r.nama}: ${d.cocok.length} dari ${d.diperiksa} saham, data ${tanggalPendek(d.tanggal)}`;
         } catch (e) {
             if (giliran !== urutan) return;
+            sibuk = false;
             $('#status-rumus').textContent = e.message;
         }
         tampil = PER_HALAMAN;
@@ -96,5 +99,5 @@ const Rumus = (() => {
         chip();
     }
 
-    return { mulai, lolos: kode => !cocok || cocok.has(kode) };
+    return { mulai, sibuk: () => sibuk, lolos: kode => !cocok || cocok.has(kode) };
 })();

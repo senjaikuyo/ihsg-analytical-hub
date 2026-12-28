@@ -24,6 +24,12 @@ function saring() {
 
 function gambar() {
     const hasil = saring(), strategi = $('#strategi').value;
+    if (Rumus.sibuk()) {
+        $('#jumlah').textContent = 'Menghitung';
+        $('#hasil').innerHTML = '<div class="baris"><span class="tulang" style="width:100%"></span></div>';
+        $('#lagi').hidden = true;
+        return;
+    }
     $('#jumlah').textContent = `${hasil.length} saham cocok`;
     $('#hasil').innerHTML = hasil.slice(0, tampil).map(s => `<div class="baris">
         <a class="g" href="saham.html?kode=${s.kode}"><span class="hl">${s.kode}</span><span class="sub potong">${esc(s.nama)}</span>
