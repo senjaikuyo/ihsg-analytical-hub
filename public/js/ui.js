@@ -68,15 +68,21 @@ function pasangKerangka() {
 const tanggalPendek = t => new Date(`${t}T00:00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
 
 /* Ambil JSON dari server, dengan keadaan memuat, gagal, dan coba lagi di elemen sasaran. */
-async function ambilData(url, sasaran, pakai) {
+async function ambilData(url, sasaran, pakai, segar = false) {
     const el = $(sasaran);
-    el.innerHTML = '<div class="baris"><span class="tulang" style="width:100%"></span></div>';
+    if (!segar) {
+        el.innerHTML = '<div class="baris"><span class="tulang" style="width:100%"></span></div>';
+        /* Muat ulang diam-diam selama halaman terlihat; server yang membatasi seberapa sering sumber dipanggil. */
+        clearInterval(el._segar);
+        el._segar = setInterval(() => document.hidden || document.querySelector('dialog[open]') || ambilData(url, sasaran, pakai, true), 120000);
+    }
     try {
         const res = await fetch(url);
         const d = await res.json().catch(() => null);
         if (!res.ok || !d) throw new Error(d?.pesan || 'Server data belum tersambung.');
         pakai(d);
     } catch (e) {
+        if (segar) return; /* biarkan data terakhir tetap tampil */
         el.innerHTML = `<div class="baris"><span class="g sub">${esc(e.message === 'Failed to fetch' ? 'Server data belum tersambung.' : e.message)}</span><button class="chip tekan">Coba lagi</button></div>`;
         el.querySelector('button').onclick = () => ambilData(url, sasaran, pakai);
     }

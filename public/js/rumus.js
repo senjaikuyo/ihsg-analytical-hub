@@ -34,16 +34,19 @@ const Rumus = (() => {
             + '<button class="chip tekan" data-baru>Tambah rumus</button>';
     }
 
-    async function pakai(id) {
+    /* diam: hitung ulang setelah sinkron tanpa mengosongkan daftar. */
+    async function pakai(id, diam = false) {
         const giliran = ++urutan;
         pilih = id || null;
         chip();
         const r = semua().find(x => x.id === pilih);
         $('#info-rumus').hidden = !r;
         if (!r) { cocok = null; sibuk = false; gambar(); return; }
-        sibuk = true;
-        cocok = new Set();
-        $('#status-rumus').textContent = 'Menghitung semua saham';
+        if (!diam) {
+            sibuk = true;
+            cocok = new Set();
+            $('#status-rumus').textContent = 'Menghitung semua saham';
+        }
         $('#isi-rumus').textContent = r.rumus;
         $('#ubah-rumus').hidden = RUMUS_BAWAAN.includes(r);
         gambar();
@@ -58,7 +61,7 @@ const Rumus = (() => {
             sibuk = false;
             $('#status-rumus').textContent = e.message;
         }
-        tampil = PER_HALAMAN;
+        if (!diam) tampil = PER_HALAMAN;
         gambar();
     }
 
@@ -99,5 +102,5 @@ const Rumus = (() => {
         chip();
     }
 
-    return { mulai, sibuk: () => sibuk, lolos: kode => !cocok || cocok.has(kode) };
+    return { mulai, ulang: () => pilih && pakai(pilih, true), sibuk: () => sibuk, lolos: kode => !cocok || cocok.has(kode) };
 })();

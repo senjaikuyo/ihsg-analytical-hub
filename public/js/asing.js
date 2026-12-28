@@ -42,3 +42,4 @@ if (window.ASING) {
     $('#diperbarui').textContent = 'Belum ada data';
     $('#kosong').hidden = false;
 }
+document.addEventListener('data-baru', () => window.ASING && gambar());

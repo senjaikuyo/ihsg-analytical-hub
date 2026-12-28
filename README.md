@@ -16,7 +16,16 @@ Buka http://127.0.0.1:8010. Untuk HP di WiFi yang sama: `jalankan.py <IP-laptop>
 
 Uji mesin rumus: `.venv\Scripts\python scripts/cek_rumus.py`.
 
-Data screener, rumus, dan net asing adalah cuplikan: jalankan lagi kedua skrip `ambil_*` setelah bursa tutup.
+## Sinkron otomatis
+
+Selama `jalankan.py` menyala:
+
+- harga dan screener disinkron tiap 10 menit pada jam bursa (Yahoo sendiri tertunda 10 menit untuk BEI),
+  lalu diambil penuh sekali setelah 16.30;
+- net asing diperiksa tiap 3 jam (sumbernya harian);
+- Global, Obligasi, dan Berita dimuat ulang sendiri.
+
+Laptop mati atau tidur berarti sinkron berhenti; saat dinyalakan lagi, data langsung dikejar.
 
 Sumber: Yahoo Finance (harga, fundamental), risan/saham-id (daftar emiten, net asing),
 widget TradingView (grafik), imbal hasil obligasi dari TradingView (titik akses tidak resmi,

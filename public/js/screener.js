@@ -40,7 +40,12 @@ function gambar() {
 }
 
 if (window.SCREENER) {
-    $('#diperbarui').textContent = `Data harian ${new Date(`${SCREENER.tanggal}T00:00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}, ${SCREENER.saham.length} saham`;
+    const judul = () => {
+        const jam = SCREENER.diperbarui ? new Date(SCREENER.diperbarui).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : '';
+        $('#diperbarui').textContent = `Data ${tanggalPendek(SCREENER.tanggal)}, ${SCREENER.saham.length} saham${jam ? `, disinkron ${jam}` : ''}`;
+    };
+    judul();
+    document.addEventListener('data-baru', () => { judul(); Rumus.ulang(); gambar(); });
     $('#sektor').insertAdjacentHTML('beforeend', [...new Set(SCREENER.saham.map(s => s.sektor).filter(Boolean))].sort().map(s => `<option>${esc(s)}</option>`).join(''));
     $('#isi').hidden = false;
     if (matchMedia('(min-width:1024px)').matches) $('#saringan').open = true;
