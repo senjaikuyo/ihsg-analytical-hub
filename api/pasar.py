@@ -143,7 +143,7 @@ def rute_rumus():
         uji = susun(str(isi.get("rumus", "")))
         data = riwayat.muat()
         if not data:
-            return gagal("Riwayat harga belum diambil. Jalankan scripts/ambil_screener.py.", 503)
+            return gagal("Riwayat harga sedang disiapkan. Coba lagi satu atau dua menit.", 503)
         tanggal, saham = data
         return jsonify({"tanggal": tanggal, "diperiksa": len(saham), "cocok": [s.kode for s in saham if uji(s)]})
     except SalahRumus as e:

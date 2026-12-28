@@ -17,12 +17,17 @@ def simpan(isi):
     os.replace(sementara, FILE)
 
 
-def baca():
+def _buka():
     if not FILE.exists():
         return None
     with FILE.open("rb") as f:
-        isi = pickle.load(f)
-    return isi if "aktif" in isi else None  # bentuk lama: ambil ulang
+        return pickle.load(f)
+
+
+def baca():
+    """Bentuk lengkap, atau None bila belum ada atau masih bentuk lama (perlu diambil ulang)."""
+    isi = _buka()
+    return isi if isi and "aktif" in isi else None
 
 
 def muat():
@@ -32,9 +37,7 @@ def muat():
         return None
     umur = FILE.stat().st_mtime
     if _ingat["umur"] != umur:
-        data = baca()
-        if data is None:
-            return None
-        _ingat.update(umur=umur, isi=(data["tanggal"], [Saham(k, n, df) for k, (n, df) in data["saham"].items()
-                                                         if k in data["aktif"]]))
+        data = _buka()  # bentuk lama tetap dipakai sampai diganti, supaya rumus tidak sempat mati
+        aktif = data.get("aktif", data["saham"])
+        _ingat.update(umur=umur, isi=(data["tanggal"], [Saham(k, n, df) for k, (n, df) in data["saham"].items() if k in aktif]))
     return _ingat["isi"]
