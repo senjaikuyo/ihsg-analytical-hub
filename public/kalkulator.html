@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Kalkulator | IHSG Hub</title>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/tema.js"></script>
+</head>
+<body data-page="kalkulator" data-judul="Kalkulator">
+    <main class="halaman">
+        <div class="sempit">
+            <div class="kepala"><h1 class="lt">Kalkulator</h1><p class="sub" id="sub">Berapa lot yang aman dibeli</p></div>
+            <form class="kartu" id="hitung">
+                <label class="isian">Modal (Rp)<input name="modal" type="number" min="1" inputmode="numeric" required></label>
+                <label class="isian">Siap rugi per transaksi (% modal)<input name="risiko" type="number" min="0.1" max="100" step="0.1" inputmode="decimal" value="1" required></label>
+                <label class="isian">Kode saham (boleh dikosongkan)<input name="kode" maxlength="6" autocomplete="off" autocapitalize="characters"></label>
+                <label class="isian">Harga beli<input name="beli" type="number" min="1" inputmode="numeric" required></label>
+                <label class="isian">Stop loss (% di bawah harga beli)<input name="stop" type="number" min="0.5" max="90" step="0.5" inputmode="decimal" value="5" required></label>
+            </form>
+            <section class="kartu" id="hasil" role="status"></section>
+            <p class="foot" style="padding:12px 4px 0">1 lot = 100 lembar. Biaya dianggap beli 0,15% dan jual 0,25%. Harga mengikuti fraksi harga BEI. Saat harga anjlok, stop loss bisa terlewat.</p>
+        </div>
+    </main>
+    <script src="js/ui.js"></script>
+    <script src="data/screener.js" onerror="this.remove()"></script>
+    <script src="js/kalkulator.js"></script>
+</body>
+</html>

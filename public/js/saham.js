@@ -11,6 +11,7 @@ const baris = (nama, nilai, ket = '') => `<div class="baris"><span class="g"><sp
 
 document.title = `${kode} | IHSG Hub`;
 $('#judul').textContent = kode;
+$('#ke-kalkulator').href = `kalkulator.html?kode=${kode}`;
 $('#bintang').innerHTML = bintang(kode);
 grafikTradingView($('#grafik'), `IDX:${kode}`);
 
