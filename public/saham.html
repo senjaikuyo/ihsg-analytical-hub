@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Saham | IHSG Hub</title>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/tema.js"></script>
+</head>
+<body data-page="saham" data-judul="Saham">
+    <main class="halaman">
+        <div class="kepala" style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><h1 class="lt" id="judul"></h1><p class="sub" id="nama"></p></div><span id="bintang"></span></div>
+        <div class="kotak" id="galat" role="status"></div>
+        <div class="kolom">
+            <div>
+                <section class="kartu" id="ringkas" hidden></section>
+                <section class="kartu kartu-tv"><div class="tv" id="grafik"></div></section>
+                <section class="kartu fakta" id="valuasi" aria-label="Valuasi"><span class="tulang"></span><span class="tulang"></span></section>
+                <p class="foot" id="catatan-uang" style="padding:8px 4px 0"></p>
+                <section class="kartu" id="profil"><span class="tulang" style="height:60px"></span></section>
+            </div>
+            <div>
+                <div class="sech"><h2 class="t2">Net asing</h2></div><div class="grup" id="asing"></div>
+                <div class="sech"><h2 class="t2">Laba bersih per tahun</h2></div><div class="grup" id="keuangan"><div class="baris"><span class="tulang" style="width:100%"></span></div></div>
+                <div class="sech"><h2 class="t2">Dividen terakhir</h2></div><div class="grup" id="dividen"><div class="baris"><span class="tulang" style="width:100%"></span></div></div>
+                <p class="foot" style="padding:12px 4px 0">Fundamental dari Yahoo Finance. Broker summary belum ditampilkan karena sumbernya belum bisa diambil.</p>
+            </div>
+        </div>
+    </main>
+    <script src="js/ui.js"></script>
+    <script src="data/screener.js" onerror="this.remove()"></script>
+    <script src="data/asing.js" onerror="this.remove()"></script>
+    <script src="js/pantau.js"></script>
+    <script src="js/tv.js"></script>
+    <script src="js/saham.js"></script>
+</body>
+</html>
