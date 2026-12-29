@@ -23,6 +23,7 @@
                 <div class="baris"><span class="g"><span class="hl">Segarkan otomatis</span><span class="sub">Setiap 2 menit selama halaman terbuka</span></span><button class="sw" role="switch" data-k="otomatis" aria-label="Segarkan otomatis"></button></div>
                 <div class="baris"><span class="g"><span class="hl">Selalu pakai data contoh</span><span class="sub">Untuk mencoba tampilan tanpa server</span></span><button class="sw" role="switch" data-k="contoh" aria-label="Selalu pakai data contoh"></button></div>
             </div>
+            <form method="post" action="/keluar" id="keluar" hidden><div class="sech"><h2 class="t2">Akun</h2></div><button class="tombol kedua tekan" style="width:100%">Keluar</button></form>
             <div class="sech"><h2 class="t2">Tentang</h2></div>
             <div class="grup">
                 <div class="baris"><span class="g"><span class="hl">Sumber data IHSG</span><span class="sub">Yahoo Finance lewat yfinance</span></span></div>
@@ -62,5 +63,6 @@
     <script src="js/settings.js"></script>
     <script src="js/telegram.js"></script>
     <script src="js/broker.js"></script>
+    <script>fetch('/api/v1/akun').then(r => r.json()).then(d => { document.getElementById('keluar').hidden = !d.login; }).catch(() => {});</script>
 </body>
 </html>

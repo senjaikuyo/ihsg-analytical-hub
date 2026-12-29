@@ -65,3 +65,14 @@ Hasil: `docs/uji-strategi.md` dan `public/js/uji.js` (dipakai halaman Saham, Pol
 
 Hasil 2024 sampai 2026: tidak ada yang untung bersih setelah biaya di pasar yang sedang turun. Yang konsisten mengalahkan
 pasar tiap tahun hanya Asing akumulasi 20 hari, Asing akumulasi, RSI 2 + asing beli, dan RSI 2 (tampil di atas kartu Skor strategi dengan peluangnya). Pola candle tidak lebih baik dari beli acak.
+
+## Login
+
+Satu akun, tanpa pendaftaran. Buat atau ganti akun di terminal (sandi tidak disimpan, hanya sidiknya, di `.env`):
+
+```
+python scripts/buat_login.py
+```
+
+Tanpa akun, app terbuka tanpa login (pemakaian di laptop). Di server publik set `LOGIN_WAJIB=1` di `.env`
+supaya app menolak jalan bila akun belum dibuat, dan jalankan di belakang HTTPS (Caddy atau Nginx).

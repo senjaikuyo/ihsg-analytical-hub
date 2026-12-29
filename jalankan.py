@@ -14,11 +14,13 @@ from werkzeug.serving import make_server
 from api.index import app
 from api.broker_form import bp as rute_broker
 from api.telegram_form import bp as rute_telegram
+from api import masuk
 from core_engine import sinkron
 
 PUBLIK = Path(__file__).resolve().parent / "public"
 app.register_blueprint(rute_telegram)
 app.register_blueprint(rute_broker)
+masuk.pasang(app)
 
 
 @app.get("/api/v1/status")
@@ -41,7 +43,8 @@ def ip_wifi():
 
 if __name__ == "__main__":
     # make_server tidak punya konsol debug, jadi tidak ada yang bisa menjalankan kode dari jaringan.
-    server = [make_server(a, 8010, app, threaded=True) for a in dict.fromkeys(["127.0.0.1", *(ip_wifi() if a == "wifi" else a for a in sys.argv[1:])])]
+    alamat = ["0.0.0.0"] if "0.0.0.0" in sys.argv else dict.fromkeys(["127.0.0.1", *(ip_wifi() if a == "wifi" else a for a in sys.argv[1:])])
+    server = [make_server(a, 8010, app, threaded=True) for a in alamat]
     sinkron.mulai()
     for s in server:
         threading.Thread(target=s.serve_forever, daemon=True).start()

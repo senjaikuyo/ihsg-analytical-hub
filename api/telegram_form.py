@@ -9,6 +9,7 @@ import re
 
 from flask import Blueprint, jsonify, request
 
+from api import masuk
 from core_engine import kanal_publik, sebutan
 
 bp = Blueprint("telegram_form", __name__, url_prefix="/api/v1/telegram")
@@ -36,7 +37,9 @@ def isian():
     """Tanpa PIN atas pilihan pemilik app. Situs lain di browser tetap ditolak."""
     asal = request.headers.get("Origin")
     # Host harus alamat angka atau localhost, agar nama domain orang lain tidak bisa diarahkan ke sini.
-    if not re.fullmatch(r"(localhost|\d+(\.\d+){3})(:\d+)?", request.host) or (asal and asal != request.host_url.rstrip("/")):
+    # Bila login aktif, permintaan sudah lolos api/masuk.py, jadi nama domain sendiri boleh.
+    host_sah = masuk.aktif() or re.fullmatch(r"(localhost|\d+(\.\d+){3})(:\d+)?", request.host)
+    if not host_sah or (asal and asal != request.host_url.rstrip("/")):
         raise Tolak("Permintaan dari halaman lain ditolak.", 403)
     data = request.get_json(silent=True)
     if not isinstance(data, dict):
