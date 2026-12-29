@@ -83,7 +83,10 @@ def rute_skor(kode):
     entri = data and data["saham"].get(kode.upper())
     if not entri or len(entri[1]) < 50:
         return jsonify({"pesan": "Riwayat harga belum cukup untuk menghitung skor."}), 404
-    return jsonify({**analyze_strategy(entri[1]), "stoch": stochastic(entri[1])})
+    from core_engine.sinyal import hari_ini
+    skor = analyze_strategy(entri[1])
+    strategi, pola = hari_ini(entri[1], kode.upper(), skor["bsjp"]["score"])
+    return jsonify({**skor, "stoch": stochastic(entri[1]), "sinyal": strategi, "pola": pola})
 
 
 @bp.get("/api/v1/harga")

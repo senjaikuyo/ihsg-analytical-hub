@@ -39,7 +39,8 @@ fetch(`/api/v1/saham/${kode}/skor`).then(r => (r.ok ? r.json() : null)).then(d =
             ? `<span class="hl">%K ${angka(x.k, 1)} ${arahStoch(x.arah_k)}</span><span class="foot">%D ${angka(x.d, 1)} ${arahStoch(x.arah_d)}</span>`
             : '<span class="sub">data belum cukup</span>'}</span></div>`;
     }).join('');
-    $('#skor').innerHTML = STRATEGI.map(([k, nama]) => kartuSkor(nama, d[k])).join('');
+    $('#skor').innerHTML = STRATEGI.map(([k, nama]) => kartuSkor(nama, d[k], k)).join('');
+    gambarTeruji(d.sinyal || []);
     $('#bagian-skor').hidden = false;
 }).catch(() => {});
 
@@ -71,3 +72,17 @@ async function muat() {
     }
 }
 muat();
+
+/* Strategi hasil riset yang diuji balik di BEI; diurutkan dari yang paling mengalahkan pasar. */
+function gambarTeruji(aktif) {
+    if (!window.UJI) return;
+    const urut = Object.keys(NAMA_STRATEGI).filter(k => uji(k)).sort((a, b) => uji(b).lebih - uji(a).lebih);
+    $('#teruji').innerHTML = urut.map(k => {
+        const h = uji(k), nyala = aktif.includes(k);
+        return `<div><div class="baris"><span class="g"><span class="hl">${NAMA_STRATEGI[k]}</span>
+            <span class="sub">${nyala ? '<span class="naik">Sinyal aktif hari ini</span>' : 'Tidak ada sinyal hari ini'}, menang ${angka(h.menang, 0)}%</span></span>
+            <span class="r num"><span class="hl ${arah(h.lebih)}">${pct(h.lebih)}</span><span class="foot">dari pasar</span></span></div>
+            <details class="alasan"><summary>Aturan dan hasil uji</summary><p>${esc(UJI.aturan?.[k] || '')}</p>${ringkasUji(h)}</details></div>`;
+    }).join('');
+    $('#bagian-teruji').hidden = false;
+}

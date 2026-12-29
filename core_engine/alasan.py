@@ -39,7 +39,7 @@ def teknikal(df):
     harian = stochastic(df).get("harian") or {}
     if harian.get("arah_k") == "naik" and harian.get("k", 0) > harian.get("d", 100):
         tanda.append("stochastic harian naik")
-    tanda += [f"candle {p.replace('-', ' ')}" for p in pola_candle(df) if p in ("hammer", "engulfing-naik")]
+    tanda += [f"candle {p.replace('_', ' ')}" for p in pola_candle(df) if p in ("hammer", "engulfing_naik")]
     return float((akhir["Close"] / sebelum["Close"] - 1) * 100), tanda
 
 

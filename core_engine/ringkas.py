@@ -89,32 +89,24 @@ def stochastic(df):
 
 
 def pola_candle(df):
-    """Pola pada candle terakhir: hammer, engulfing naik atau turun, doji."""
-    if len(df) < 6:
+    """Pola pada candle terakhir (nama kunci di core_engine.sinyal.POLA)."""
+    from core_engine.sinyal import POLA, pola
+    if len(df) < 12:
         return []
-    a, b = df.iloc[-1], df.iloc[-2]
-    rentang = a["High"] - a["Low"]
-    if not rentang > 0:
-        return []
-    badan = abs(a["Close"] - a["Open"])
-    ekor_bawah = min(a["Open"], a["Close"]) - a["Low"]
-    ekor_atas = a["High"] - max(a["Open"], a["Close"])
-    hasil = []
-    # Hammer hanya berarti setelah turun.
-    if badan > rentang * 0.1 and ekor_bawah >= 2 * badan and ekor_atas <= rentang * 0.1 and b["Close"] < df["Close"].iloc[-6]:
-        hasil.append("hammer")
-    if badan <= rentang * 0.1:
-        hasil.append("doji")
-    if (b["Close"] < b["Open"] and a["Close"] > a["Open"] and a["Open"] <= b["Close"] and a["Close"] >= b["Open"]
-            and badan > abs(b["Close"] - b["Open"])):
-        hasil.append("engulfing-naik")
-    if (b["Close"] > b["Open"] and a["Close"] < a["Open"] and a["Open"] >= b["Close"] and a["Close"] <= b["Open"]
-            and badan > abs(b["Close"] - b["Open"])):
-        hasil.append("engulfing-turun")
-    return hasil
+    akhir = {k: bool(v.iat[-1]) for k, v in pola(df.tail(15)).items()}  # noqa: E501
+    return [k for k in POLA if akhir.get(k)]
 
 
-def ringkas(df):
+def sinyal_hari_ini(df, kode, skor_bsjp=None):
+    from core_engine.sinyal import hari_ini
+    try:
+        return hari_ini(df, kode, skor_bsjp)[0]
+    except Exception as e:  # sinyal tambahan tidak boleh menggagalkan screener
+        print(f"sinyal {kode}: {type(e).__name__}: {e}")
+        return []
+
+
+def ringkas(df, kode=None):
     akhir, sebelum = df.iloc[-1], df.iloc[-2]
     hasil = {
         "tanggal": df.index[-1].strftime("%Y-%m-%d"),
@@ -124,7 +116,7 @@ def ringkas(df):
         "nilai": int(akhir["Volume"] * akhir["Close"]),
         "rsi": None, "sma20": None, "sma50": None,
         "bsjp": None, "daytrade": None, "swing": None,
-        "stoch": stochastic(df), "pola": pola_candle(df),
+        "stoch": stochastic(df), "pola": pola_candle(df), "sinyal": [],
     }
     if len(df) < 50:
         return hasil  # skor butuh SMA 50
@@ -133,4 +125,5 @@ def ringkas(df):
     skor = analyze_strategy(lengkap)
     hasil.update(rsi=bulat(baris["RSI_14"]), sma20=bulat(baris["SMA_20"]), sma50=bulat(baris["SMA_50"]),
                  **{k: v["score"] for k, v in skor.items()})
+    hasil["sinyal"] = sinyal_hari_ini(df, kode, hasil["bsjp"])
     return hasil

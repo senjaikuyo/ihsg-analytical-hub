@@ -47,8 +47,16 @@
                 + baris('Paling dibeli', net.slice(0, 3).map(x => `${x.kode} ${uang(x.rp)}`).join(', '), '', 'asing.html')
                 + baris('Paling dijual', net.slice(-3).reverse().map(x => `${x.kode} ${uang(x.rp)}`).join(', '), '', 'asing.html');
         } else $('#asing').innerHTML = kosong('Data asing belum ada.');
-        $('#pola').innerHTML = [['hammer', 'Hammer'], ['engulfing-naik', 'Engulfing naik'], ['engulfing-turun', 'Engulfing turun'], ['doji', 'Doji']]
-            .map(([k, nama]) => baris(nama, '', s ? s.saham.filter(x => x.nilai >= 1e9 && x.pola?.includes(k)).length : '-', 'pola.html')).join('');
+        const ramai = s ? s.saham.filter(x => x.nilai >= 1e9) : [];
+        $('#pola').innerHTML = Object.entries(NAMA_POLA).map(([k, nama]) => [nama, ramai.filter(x => x.pola?.includes(k)).length])
+            .filter(([, n]) => n).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([nama, n]) => baris(nama, '', n, 'pola.html')).join('') || kosong('Belum ada data.');
+        const likuid = s ? s.saham.filter(x => x.nilai >= 5e9) : [];
+        const urut = Object.keys(NAMA_STRATEGI).filter(k => uji(k)).sort((a, b) => uji(b).lebih - uji(a).lebih).slice(0, 5);
+        $('#sinyal').innerHTML = urut.map(k => {
+            const kena = likuid.filter(x => x.sinyal?.includes(k)).sort((a, b) => b.nilai - a.nilai);
+            return `<div class="baris"><span class="g"><span class="hl">${NAMA_STRATEGI[k]}</span><span class="sub">${kena.length ? kena.slice(0, 6).map(x => `<a class="tautan-kode" href="saham.html?kode=${x.kode}">${x.kode}</a>`).join(' ') : 'Tidak ada sinyal'}</span></span>
+                <span class="r num"><span class="hl ${arah(uji(k).lebih)}">${pct(uji(k).lebih)}</span><span class="foot">dari pasar</span></span></div>`;
+        }).join('') || kosong('Hasil uji balik belum ada.');
     }
 
     const semua = () => { lain(); ihsg(); screener(); };

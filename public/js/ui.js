@@ -169,7 +169,7 @@ addEventListener('resize', () => document.querySelectorAll('.grafik').forEach(el
 pasangKerangka();
 
 /* Kartu satu skor strategi beserta alasan poinnya. */
-function kartuSkor(nama, s) {
+function kartuSkor(nama, s, kunci) {
     const rinci = (s.alasan || []).map(a => {
         const jenis = a.poin === null || a.poin === 0 ? 'turun' : a.poin === a.maks ? 'naik' : '';
         return `<li><span>${esc(a.teks)}</span><b class="num ${jenis}">${a.poin === null ? 'batas' : `+${a.poin}/${a.maks}`}</b></li>`;
@@ -179,9 +179,50 @@ function kartuSkor(nama, s) {
         <p class="skor-angka besar num">${s.score}<small> dari 100</small></p>
         <div class="meter" aria-hidden="true"><i class="${esc(s.label)}" style="width:${s.score}%"></i><b style="left:40%"></b><b style="left:70%"></b></div>
         <p class="sub">${esc(s.insight_msg)}</p>
-        ${rinci ? `<ul class="rinci">${rinci}</ul>` : ''}</article>`;
+        ${rinci ? `<ul class="rinci">${rinci}</ul>` : ''}
+        ${kunci && window.UJI ? `<details class="alasan uji-skor"><summary>Hasil uji balik skor 70 ke atas</summary>${ringkasUji(uji(kunci))}</details>` : ''}</article>`;
 }
 const STRATEGI = [['bsjp', 'Beli sore, jual pagi (BSJP)'], ['daytrade', 'Daytrade intraday'], ['swing', 'Swing trading']];
 
 /* Arah stochastic: 1 naik, -1 turun. */
 const arahStoch = a => (a > 0 ? '<span class="naik">naik</span>' : a < 0 ? '<span class="turun">turun</span>' : 'tetap');
+
+/* Hasil uji balik (window.UJI dari js/uji.js, dibuat scripts/uji_strategi.py). */
+const NAMA_POLA = {
+    hammer: 'Hammer', inverted_hammer: 'Inverted hammer', dragonfly: 'Dragonfly doji', engulfing_naik: 'Engulfing naik',
+    piercing: 'Piercing line', harami_naik: 'Harami naik', morning_star: 'Morning star', tiga_prajurit: 'Three white soldiers',
+    tiga_garis: 'Three line strike', tweezer_bawah: 'Tweezer bottom', marubozu_naik: 'Marubozu hijau', doji: 'Doji',
+    hanging_man: 'Hanging man', shooting_star: 'Shooting star', engulfing_turun: 'Engulfing turun', dark_cloud: 'Dark cloud cover',
+    harami_turun: 'Harami turun', evening_star: 'Evening star', tiga_gagak: 'Three black crows'
+};
+const NAMA_STRATEGI = {
+    asing: 'Asing akumulasi', rsi2_asing: 'RSI 2 + asing beli', rsi2: 'RSI 2 jenuh jual', bsjp: 'BSJP skor Kuat', nr7: 'NR7 dalam tren naik',
+    donchian: 'Tembus tertinggi 20 hari', ibs: 'IBS rendah', tinggi52: 'Tembus tertinggi 52 minggu', golden: 'Golden cross 20/50',
+    pantul: 'Pantulan setelah anjlok'
+};
+const uji = k => window.UJI?.hasil?.[k] || null;
+const pct = n => `${n > 0 ? '+' : ''}${angka(n, 2)}%`;
+/* Vonis jujur: arah 1 = tanda naik (bagus bila mengalahkan pasar tiap tahun), -1 = tanda turun (bagus bila kalah dari pasar tiap tahun). */
+function vonis(h, arahPola = 1) {
+    if (!h || h.n < 100) return ['Sampel terlalu sedikit', ''];
+    const tahun = Object.values(h.lebih_tahun);
+    if (arahPola < 0) {
+        return h.lebih < -0.3 && tahun.every(v => v < 0) ? ['Peringatannya terbukti', 'naik']
+            : ['Tidak terbukti: harga sesudahnya tidak lebih buruk dari biasanya', 'turun'];
+    }
+    if (h.rata > 0.3 && (h.pf || 0) >= 1.2 && tahun.every(v => v > 0)) return ['Untung dan mengalahkan pasar', 'naik'];
+    if (h.lebih > 0.3 && tahun.every(v => v > 0)) return ['Mengalahkan pasar tiap tahun, tapi masih rugi saat pasar turun', 'Netral'];
+    if (h.lebih > 0 && h.rata > 0) return ['Tipis', 'Netral'];
+    return ['Tidak lebih baik dari beli acak', 'turun'];
+}
+function ringkasUji(h, arahPola = 1) {
+    if (!h) return '<p class="foot">Hasil uji balik belum ada. Jalankan scripts/uji_strategi.py.</p>';
+    const [teks, kelas] = vonis(h, arahPola);
+    const tahun = Object.entries(h.tahun).map(([t, v]) => `${t}: ${pct(v)}`).join(', ');
+    return `<div class="uji"><span class="label ${kelas}">${esc(teks)}</span>
+        <div class="uji-angka"><div><b class="num">${angka(h.menang, 0)}%</b><span>menang</span></div>
+        <div><b class="num ${arah(h.rata)}">${pct(h.rata)}</b><span>rata-rata per transaksi, setelah biaya</span></div>
+        <div><b class="num ${arah(h.lebih)}">${pct(h.lebih)}</b><span>dibanding pasar</span></div>
+        <div><b class="num">${angka(h.n, 0)}</b><span>transaksi diuji</span></div></div>
+        <p class="foot">Per tahun setelah biaya: ${tahun}.</p></div>`;
+}

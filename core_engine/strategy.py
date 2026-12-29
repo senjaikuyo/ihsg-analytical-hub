@@ -1,7 +1,7 @@
 """Skor BSJP, daytrade, dan swing (0 sampai 100) beserta alasannya.
 
 Tiap skor adalah jumlah poin dari beberapa syarat. Ambangnya disusun dari praktik yang umum
-(likuiditas, volume, posisi tutup, tren); belum diuji balik, jadi bukan jaminan hasil.
+(likuiditas, volume, posisi tutup, tren). Hasil uji baliknya di docs/uji-balik.md dan docs/uji-strategi.md.
 """
 import pandas as pd
 

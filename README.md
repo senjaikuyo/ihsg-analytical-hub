@@ -55,3 +55,13 @@ Laptop mati atau tidur berarti sinkron berhenti; saat dinyalakan lagi, data lang
 Sumber: Yahoo Finance (harga, fundamental), risan/saham-id (daftar emiten, net asing),
 widget TradingView (grafik), imbal hasil obligasi dari TradingView (titik akses tidak resmi,
 bisa berubah), RSS CNBC Indonesia, Antara, Kontan, IDX Channel (berita), IDX Edge PRO di arjum.com (broker summary, pihak ketiga). Catatan uji sumber ada di `docs/sumber-data.md`.
+
+## Uji balik strategi dan pola candle
+
+`python scripts/uji_strategi.py` menguji 10 strategi dari riset publik (Connors RSI 2, IBS, 52 minggu tertinggi, Donchian, NR7,
+golden cross, data asing, dan skor app ini) serta 19 pola candle pada saham BEI yang likuid. Biaya beli dan jual 0,4% dipotong.
+Tiap transaksi juga dibandingkan dengan rata-rata pasar yang dibeli dan dijual dengan cara dan tanggal yang sama.
+Hasil: `docs/uji-strategi.md` dan `public/js/uji.js` (dipakai halaman Saham, Pola, dan Ringkasan).
+
+Hasil 2024 sampai 2026: tidak ada yang untung bersih setelah biaya di pasar yang sedang turun. Yang konsisten mengalahkan
+pasar tiap tahun hanya Asing akumulasi, RSI 2 + asing beli, dan RSI 2. Pola candle tidak lebih baik dari beli acak.

@@ -36,6 +36,9 @@ svg.ik{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-wid
 .merek .m1{stroke:var(--tinta)}.merek .m2{stroke:var(--logo)}.merek .m3{fill:var(--logo)}
 .judulpil{position:absolute;left:50%;top:5px;transform:translate(-50%,-6px);opacity:0;pointer-events:none;height:36px;padding:0 16px;border-radius:18px;font-weight:600;display:flex;align-items:center;white-space:nowrap;transition:.2s}
 .lewat .judulpil{opacity:1;transform:translate(-50%,0)}
+.merek{transition:opacity .2s}
+@media (max-width:1023px){.lewat .merek{opacity:0;pointer-events:none}}
+.judulpil{max-width:calc(100% - 120px);overflow:hidden;text-overflow:ellipsis}
 .alat{margin-left:auto;display:flex;gap:8px}
 .bulat{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;flex:none;color:var(--tinta)}
 .bulat[aria-current]{color:var(--utama-tinta)}
@@ -202,11 +205,21 @@ pre.rumus{white-space:pre-wrap;font:13px/20px ui-monospace,Consolas,monospace;ma
 .alasan p{margin:8px 0;font-size:13.5px;overflow-wrap:anywhere}
 .alasan p a{color:var(--utama-tinta);text-decoration:underline}
 #tambah-publik .cari{text-transform:none}
+.uji{margin-top:10px}
+.uji .label{white-space:normal}
+.uji-angka{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin:10px 0 6px}
+.uji-angka b{display:block;font-size:17.5px;line-height:22px;font-weight:600}
+.uji-angka span{font-size:12px;line-height:16px;color:var(--tinta2)}
+@media (min-width:1024px){.pola-arti .uji-angka{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.uji-skor{padding:8px 0 0;margin-top:8px;border-top:1px solid var(--garis)}
 .pola-arti{display:flex;gap:18px;align-items:flex-start;margin-bottom:12px}
 .pola-arti svg{width:96px;height:100px;flex:none}
 .pola-arti>div{min-width:0}
 .pola-arti p{margin-top:8px;max-width:75ch}
 .pola-arti:empty{display:none}
+.tautan-kode{display:inline-block;min-height:32px;line-height:32px;padding:0 6px;margin-right:2px;font-weight:600;color:var(--utama-tinta)}
+.pola-kelompok{margin:0 0 6px 4px}
+#jenis .chips{margin-bottom:10px}
 @media (max-width:479px){.pola-arti{flex-direction:column;gap:10px}}
 .rinci{list-style:none;margin:10px 0 0;padding:0}
 .rinci li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--garis);font-size:13.5px;line-height:18px}

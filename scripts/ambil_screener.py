@@ -71,7 +71,7 @@ def perbarui(penuh=True):
 
     saham = []
     for k in aktif:
-        s = {"kode": k, "nama": emiten[k]["name"], "sektor": emiten[k]["sector"], **ringkas(mentah[k])}
+        s = {"kode": k, "nama": emiten[k]["name"], "sektor": emiten[k]["sector"], **ringkas(mentah[k], k)}
         del s["tanggal"]
         saham.append(s)
     cap = sekarang.isoformat(timespec="seconds")
