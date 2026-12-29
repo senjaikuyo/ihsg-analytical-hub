@@ -11,7 +11,8 @@ const IKON = {
     lonceng: '<path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 1.5h-15zM10 21h4"/>',
     tutup: '<path d="M6 6l12 12M18 6L6 18"/>',
     analisis: '<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.500 9H15z"/>',
-    lanjut: '<path d="M9 5l7 7-7 7"/>'
+    lanjut: '<path d="M9 5l7 7-7 7"/>',
+    ganti: '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>'
 };
 const ikon = nama => `<svg class="ik" viewBox="0 0 24 24" aria-hidden="true">${IKON[nama]}</svg>`;
 const $ = sel => document.querySelector(sel);
@@ -56,10 +57,11 @@ function pasangKerangka() {
             <span class="judulpil kaca" aria-hidden="true">${judul}</span>
             <div class="alat">
                 <button class="bulat kaca tekan" id="muat-ulang" aria-label="Muat ulang data" hidden>${ikon('muat')}</button>
+                <a class="bulat kaca tekan gerigi" href="/pilih" aria-label="Ganti pasar">${ikon('ganti')}</a>
                 <a class="bulat kaca tekan gerigi" href="settings.html" aria-label="Setelan"${aktif(id === 'settings')}>${ikon('setelan')}</a>
             </div>
         </header>
-        <aside class="samping kaca"><nav aria-label="Menu utama">${menu}<a href="settings.html"${aktif(id === 'settings')}>${ikon('setelan')}<span>Setelan</span></a></nav></aside>`);
+        <aside class="samping kaca"><nav aria-label="Menu utama">${menu}<a href="settings.html"${aktif(id === 'settings')}>${ikon('setelan')}<span>Setelan</span></a><a href="/pilih">${ikon('ganti')}<span>Ganti pasar</span></a></nav></aside>`);
     document.body.insertAdjacentHTML('beforeend', `<nav class="tabbar kaca" aria-label="Menu utama">${menu}</nav>`);
 
     const kelompok = PASAR.includes(id) ? PASAR : ANALISIS.includes(id) ? ANALISIS : null;

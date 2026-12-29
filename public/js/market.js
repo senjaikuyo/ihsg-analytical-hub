@@ -34,7 +34,7 @@ const Pasar = (() => {
             const coba = $('#coba');
             if (coba) coba.onclick = segarkan;
             const jam = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' });
-            $('#diperbarui').textContent = hasil.contoh ? 'Data contoh' : `Diperbarui ${jam} WIB, sumber Yahoo Finance`;
+            $('#diperbarui').textContent = hasil.contoh ? 'Data contoh' : `Diperbarui ${jam} WIB`;
             tampilkan(hasil.data);
             tombol.classList.remove('putar');
             sibuk = false;

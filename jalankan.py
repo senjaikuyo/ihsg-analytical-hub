@@ -14,6 +14,7 @@ from werkzeug.serving import make_server
 
 from api.index import app
 from api.broker_form import bp as rute_broker
+from api.pasar_lain import bp as rute_pasar_lain
 from api.telegram_form import bp as rute_telegram
 from api import aman, masuk
 from core_engine import sinkron
@@ -21,6 +22,7 @@ from core_engine import sinkron
 PUBLIK = Path(__file__).resolve().parent / "public"
 app.register_blueprint(rute_telegram)
 app.register_blueprint(rute_broker)
+app.register_blueprint(rute_pasar_lain)
 aman.pasang(app)
 masuk.pasang(app)
 

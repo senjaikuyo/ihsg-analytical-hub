@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Kripto dan Emas | IHSG Hub</title>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/tema.js"></script>
+</head>
+<body>
+    <main class="pasar-lain">
+        <nav class="seg kaca" aria-label="Pilih pasar">
+            <a href="index.html">Saham</a><a href="pasar.html?jenis=kripto" data-jenis="kripto">Kripto</a><a href="pasar.html?jenis=emas" data-jenis="emas">Emas</a>
+        </nav>
+        <div class="kepala"><h1 class="lt" id="judul"></h1><p class="sub" id="sumber"></p></div>
+        <div id="galat" role="alert"></div>
+        <div class="grup" id="daftar"><p class="sub" style="padding:14px 16px">Memuat harga...</p></div>
+        <iframe id="grafik" title="Grafik harga TradingView" loading="lazy"></iframe>
+        <div class="kepala"><h2 id="nama-aset"></h2><p class="sub" id="tanggal"></p></div>
+        <div class="grup" id="aturan"></div>
+        <p class="foot" id="catatan"></p>
+    </main>
+    <script src="js/uji-pasar.js"></script>
+    <script src="js/pasar-lain.js"></script>
+</body>
+</html>
