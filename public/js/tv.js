@@ -9,7 +9,8 @@ function grafikTradingView(el, simbol, gagal) {
         s.textContent = JSON.stringify({
             symbol: simbol, interval: 'D', locale: 'id', timezone: 'Asia/Jakarta',
             theme: document.documentElement.dataset.tema === 'gelap' ? 'dark' : 'light',
-            width: '100%', height: el.clientHeight, allow_symbol_change: false
+            width: '100%', height: el.clientHeight,
+            ...(document.documentElement.dataset.tema === 'gelap' ? { backgroundColor: '#1B1B1B', gridColor: '#262626' } : {}), allow_symbol_change: false
         });
         el.appendChild(s);
     };

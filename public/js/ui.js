@@ -28,7 +28,12 @@ const MENU = [
     { id: 'global', file: 'global.html', nama: 'Global' },
     { id: 'bonds', file: 'bonds.html', nama: 'Obligasi' },
     { id: 'news', file: 'news.html', nama: 'Berita' },
-    { id: 'settings', file: 'settings.html', nama: 'Setelan' }
+    { id: 'settings', file: 'settings.html', nama: 'Setelan' },
+    { id: 'ringkasan', file: 'ringkasan.html', nama: 'Ringkasan' },
+    { id: 'sektor', file: 'sektor.html', nama: 'Peta sektor' },
+    { id: 'pola', file: 'pola.html', nama: 'Pola candle' },
+    { id: 'kalender', file: 'kalender.html', nama: 'Kalender' },
+    { id: 'kalkulator', file: 'kalkulator.html', nama: 'Kalkulator' }
 ];
 const PASAR = ['index', 'asing', 'global', 'bonds', 'news'];
 
@@ -36,6 +41,10 @@ function pasangKerangka() {
     const id = document.body.dataset.page;
     const induk = id === 'saham' ? 'screener' : ['ringkasan', 'sektor', 'pola', 'kalender', 'kalkulator'].includes(id) ? 'index' : id;
     const aktif = cocok => (cocok ? ' aria-current="page"' : '');
+    const kini = id === 'saham' ? 'screener' : id;
+    const tautan = k => { const m = MENU.find(x => x.id === k); return `<a href="${m.file}"${aktif(k === kini)}>${m.nama}</a>`; };
+    const samping = [['', ['index', 'screener', 'pantauan', 'charts']], ['Analisis', ['ringkasan', 'sektor', 'pola', 'kalender', 'kalkulator']], ['Pasar lain', ['asing', 'global', 'bonds', 'news']], ['', ['settings']]]
+        .map(([judulKelompok, isi]) => (judulKelompok ? `<p>${judulKelompok}</p>` : '') + isi.map(tautan).join('')).join('');
     const judul = document.body.dataset.judul;
     const tab = [['index', 'index.html', 'pasar', 'Pasar'], ['screener', 'screener.html', 'saring', 'Screener'], ['pantauan', 'pantauan.html', 'bintang', 'Pantauan'], ['charts', 'charts.html', 'grafik', 'Grafik'], ['settings', 'settings.html', 'setelan', 'Setelan']];
 
@@ -45,7 +54,7 @@ function pasangKerangka() {
             <a class="merek" href="index.html" aria-label="IHSG Hub, ke halaman Pasar">
                 <svg viewBox="0 0 34 22" aria-hidden="true"><path class="m1" d="M1 20h32"/><path class="m2" d="M3 15l8-6 7 4 11-9"/><circle class="m3" cx="29" cy="4" r="3.6"/></svg>IHSG Hub</a>
             <span class="judulpil kaca" aria-hidden="true">${judul}</span>
-            <nav class="atasnav kaca" aria-label="Menu utama">${MENU.map(m => `<a href="${m.file}"${aktif(m.id === induk)}>${m.nama}</a>`).join('')}</nav>
+            <nav class="atasnav" aria-label="Menu utama">${samping}</nav>
             <button class="bulat kaca tekan" id="muat-ulang" aria-label="Muat ulang data" hidden>${ikon('muat')}</button>
         </header>`);
     document.body.insertAdjacentHTML('beforeend', `

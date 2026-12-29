@@ -12,8 +12,9 @@
 </head>
 <body data-page="kalkulator" data-judul="Kalkulator">
     <main class="halaman">
-        <div class="sempit">
+        <div>
             <div class="kepala"><h1 class="lt">Kalkulator</h1><p class="sub" id="sub">Berapa lot yang aman dibeli</p></div>
+            <div class="dua">
             <form class="kartu" id="hitung">
                 <label class="isian">Modal (Rp)<input name="modal" type="number" min="1" inputmode="numeric" required></label>
                 <label class="isian">Siap rugi per transaksi (% modal)<input name="risiko" type="number" min="0.1" max="100" step="0.1" inputmode="decimal" value="1" required></label>
@@ -22,6 +23,7 @@
                 <label class="isian">Stop loss (% di bawah harga beli)<input name="stop" type="number" min="0.5" max="90" step="0.5" inputmode="decimal" value="5" required></label>
             </form>
             <section class="kartu" id="hasil" role="status"></section>
+            </div>
             <p class="foot" style="padding:12px 4px 0">1 lot = 100 lembar. Biaya dianggap beli 0,15% dan jual 0,25%. Harga mengikuti fraksi harga BEI. Saat harga anjlok, stop loss bisa terlewat.</p>
         </div>
     </main>

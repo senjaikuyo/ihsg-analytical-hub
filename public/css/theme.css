@@ -8,19 +8,19 @@
   --merah:#B3261E;--merah-lembut:#FBE7E5;--hijau:#0D6647;--hijau-lembut:#DFF1E9;--logo:#20B2AA;
   --kaca:rgba(255,255,255,.89);--kaca-tepi:rgba(255,255,255,.95);--kaca-rendah:rgba(255,255,255,.45);
   --lembar:rgba(245,248,250,.95);--pil:#DCEFF0;--bayangan:rgba(14,42,61,.16);--tirai:rgba(5,20,30,.34);
-  --jempol:#FFFFFF;
+  --jempol:#FFFFFF;--bingkai:rgba(18,59,93,.10);
   color-scheme:light;
 }
 :root[data-tema=gelap]{
-  --latar:#07131B;--permukaan:#10212C;--isian:#1A303D;--isian2:#264150;
-  --tinta:#EDF5F8;--tinta2:#A8BEC9;--garis:rgba(255,255,255,.12);
-  --utama:#20B2AA;--di-utama:#032322;--utama-tinta:#6BD8D1;--utama-lembut:#10393C;
-  --navy:#D7E8F2;--di-navy:#0E2A3D;
-  --kuning-lembut:#3A2A12;--kuning-tinta:#FFCB85;
-  --merah:#FF9C93;--merah-lembut:#431E1B;--hijau:#6FD6AC;--hijau-lembut:#10362A;
-  --kaca:rgba(12,27,37,.91);--kaca-tepi:rgba(255,255,255,.34);--kaca-rendah:rgba(255,255,255,.12);
-  --lembar:rgba(9,24,34,.95);--pil:#10393C;--bayangan:rgba(0,0,0,.45);
-  --jempol:#264150;
+  --latar:#121212;--permukaan:#1B1B1B;--isian:#262626;--isian2:#383838;
+  --tinta:#EDEDED;--tinta2:#9B9B9B;--garis:#2C2C2C;--bingkai:#2C2C2C;
+  --utama:#00AB6B;--di-utama:#03150E;--utama-tinta:#1FC585;--utama-lembut:#0F2A20;
+  --navy:#EDEDED;--di-navy:#121212;
+  --kuning-lembut:#33270F;--kuning-tinta:#F3BF5F;
+  --merah:#F15B60;--merah-lembut:#35191B;--hijau:#1FC585;--hijau-lembut:#0F2A20;--logo:#00AB6B;
+  --kaca:#171717;--kaca-tepi:transparent;--kaca-rendah:transparent;
+  --lembar:#1B1B1B;--pil:#0F2A20;--bayangan:rgba(0,0,0,.35);
+  --jempol:#383838;
   color-scheme:dark;
 }
 :root[data-solid=ya]{--kaca:var(--permukaan);--lembar:var(--latar)}

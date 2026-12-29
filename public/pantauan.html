@@ -12,8 +12,10 @@
 </head>
 <body data-page="pantauan" data-judul="Pantauan">
     <main class="halaman">
-        <div class="sempit">
+        <div>
             <div class="kepala"><h1 class="lt">Pantauan</h1><p class="sub" id="diperbarui">Memuat data</p></div>
+            <div class="dua">
+            <div>
             <form class="tambah" id="tambah"><input class="cari" id="kode" placeholder="Kode, mis. BBCA" aria-label="Kode saham" maxlength="6" autocomplete="off"><button class="tombol tekan">Tambah</button></form>
             <p class="foot turun" id="salah" role="alert"></p>
             <section class="kartu" id="kosong" hidden><h2 class="t3">Belum ada saham dipantau</h2><p class="sub" style="margin-top:6px">Tambahkan kodenya di atas, atau tekan bintang di Screener.</p></section>
@@ -21,14 +23,19 @@
             <button class="tombol kedua tekan" id="izin" style="margin-top:12px" hidden>Nyalakan notifikasi browser</button>
             <p class="foot" id="tanpa-notif" style="padding:12px 4px 0" hidden>Di alamat ini browser tidak mengizinkan notifikasi. Peringatan tetap muncul di dalam halaman.</p>
             <p class="foot" style="padding:12px 4px 0">Diperiksa setiap 2 menit selama halaman terbuka. Harga Yahoo Finance bisa tertunda.</p>
-            <div class="sech"><h2 class="t2">Paling sering disebut</h2></div>
-            <p class="foot" style="padding:0 4px 12px" id="sebutan-ket">Memuat data</p>
-            <div class="grup" id="sebutan" hidden></div>
             <div class="sech"><h2 class="t2">Portofolio</h2></div>
             <section class="kartu" id="porto-total" hidden></section>
             <div class="grup pilihan" id="porto" hidden></div>
             <button class="tombol tekan" id="catat">Catat pembelian</button>
             <p class="foot" style="padding:12px 4px 0">Tersimpan di perangkat ini saja. Belum menghitung biaya beli dan jual.</p>
+            </div>
+            <div>
+            <div class="sech"><h2 class="t2">Paling sering disebut</h2></div>
+            <p class="foot" style="padding:0 4px 12px" id="sebutan-ket">Memuat data</p>
+            <div class="grup" id="sebutan" hidden></div>
+            </div>
+            </div>
+        
         </div>
     </main>
     <script src="js/ui.js"></script>

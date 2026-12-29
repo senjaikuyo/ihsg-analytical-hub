@@ -42,11 +42,16 @@ function gambar() {
         return;
     }
     $('#jumlah').textContent = `${hasil.length} saham cocok`;
-    $('#hasil').innerHTML = hasil.slice(0, tampil).map(s => `<div class="baris">
+    const kop = `<div class="baris kop hanya-lebar"><span>Saham</span><span>Harga</span><span>Ubah</span><span>RSI</span><span>${Pantauan.NAMA_SKOR[strategi]}</span><span>Stoch hari</span><span>Stoch minggu</span><span>Nilai</span><span></span></div>`;
+    const stoch = (s, k) => (s.stoch?.[k] ? `${angka(s.stoch[k].k, 0)} ${arahStoch(s.stoch[k].arah_k)}` : '-');
+    const denganAsing = $('#asing').value || $('#urut').value === 'asing';
+    $('#hasil').innerHTML = hasil.length ? kop + hasil.slice(0, tampil).map(s => `<div class="baris">
         <a class="g" href="saham.html?kode=${s.kode}"><span class="hl">${s.kode}</span><span class="sub potong">${esc(s.nama)}</span>
-            <span class="foot num">RSI ${s.rsi === null ? '-' : angka(s.rsi, 0)}, ${Pantauan.NAMA_SKOR[strategi]} ${s[strategi] ?? '-'}, nilai ${jt(s.nilai)}${($('#asing').value || $('#urut').value === 'asing') && asing[s.kode] !== undefined ? `, asing ${asing[s.kode] < 0 ? '-' : '+'}${jt(Math.abs(asing[s.kode]))}` : ''}</span>${s.stoch ? `<span class="foot num">Stoch %K: ${[['harian', 'hari'], ['mingguan', 'minggu']].map(([k, nama]) => (s.stoch[k] ? `${nama} ${angka(s.stoch[k].k, 0)} ${arahStoch(s.stoch[k].arah_k)}` : `${nama} -`)).join(', ')}</span>` : ''}</a>
+            <span class="foot num hanya-sempit">RSI ${s.rsi === null ? '-' : angka(s.rsi, 0)}, ${Pantauan.NAMA_SKOR[strategi]} ${s[strategi] ?? '-'}, nilai ${jt(s.nilai)}</span><span class="foot num hanya-sempit">Stoch %K: hari ${stoch(s, 'harian')}, minggu ${stoch(s, 'mingguan')}</span>${denganAsing && asing[s.kode] !== undefined ? `<span class="foot num">Asing 5 hari ${asing[s.kode] < 0 ? '-' : '+'}${jt(Math.abs(asing[s.kode]))}</span>` : ''}</a>
         <span class="r num"><span class="hl">${angka(s.harga, 0)}</span><span class="foot ${arah(s.persen)}">${bertanda(s.persen)}%</span></span>
-        ${bintang(s.kode)}</div>`).join('') || '<div class="baris"><span class="sub">Tidak ada saham yang cocok. Longgarkan saringannya.</span></div>';
+        <span class="hanya-lebar num">${s.rsi === null ? '-' : angka(s.rsi, 0)}</span><span class="hanya-lebar num">${s[strategi] ?? '-'}</span>
+        <span class="hanya-lebar num">${stoch(s, 'harian')}</span><span class="hanya-lebar num">${stoch(s, 'mingguan')}</span><span class="hanya-lebar num">${jt(s.nilai)}</span>
+        ${bintang(s.kode)}</div>`).join('') : '<div class="baris"><span class="sub">Tidak ada saham yang cocok. Longgarkan saringannya.</span></div>';
     $('#lagi').hidden = hasil.length <= tampil;
 }
 
@@ -59,7 +64,7 @@ if (window.SCREENER) {
     document.addEventListener('data-baru', () => { judul(); Rumus.ulang(); gambar(); });
     $('#sektor').insertAdjacentHTML('beforeend', [...new Set(SCREENER.saham.map(s => s.sektor).filter(Boolean))].sort().map(s => `<option>${esc(s)}</option>`).join(''));
     $('#isi').hidden = false;
-    if (matchMedia('(min-width:1024px)').matches) $('#saringan').open = true;
+    if (matchMedia('(min-width:1200px)').matches) $('#saringan').open = true;
     $('#isi').addEventListener('input', () => { tampil = PER_HALAMAN; gambar(); });
     $('#kosongkan').addEventListener('click', () => { $('#formulir').reset(); tampil = PER_HALAMAN; gambar(); });
     $('#formulir').addEventListener('submit', e => e.preventDefault());

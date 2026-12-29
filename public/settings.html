@@ -12,18 +12,23 @@
 </head>
 <body data-page="settings" data-judul="Setelan">
     <main class="halaman">
-        <div class="sempit">
+        <div>
             <div class="kepala"><h1 class="lt">Setelan</h1><p class="sub">Tersimpan di perangkat ini</p></div>
+            <div class="dua">
+            <div>
             <div class="sech"><h2 class="t2">Tampilan</h2></div>
             <div class="seg polos" id="tema" role="group" aria-label="Tema"></div>
-            <div class="grup">
-                <div class="baris"><span class="g"><span class="hl">Kurangi transparansi</span><span class="sub">Ganti efek kaca dengan permukaan solid</span></span><button class="sw" role="switch" data-k="solid" aria-label="Kurangi transparansi"></button></div>
-            </div>
             <div class="sech"><h2 class="t2">Data</h2></div>
             <div class="grup">
                 <div class="baris"><span class="g"><span class="hl">Segarkan otomatis</span><span class="sub">Setiap 2 menit selama halaman terbuka</span></span><button class="sw" role="switch" data-k="otomatis" aria-label="Segarkan otomatis"></button></div>
                 <div class="baris"><span class="g"><span class="hl">Selalu pakai data contoh</span><span class="sub">Untuk mencoba tampilan tanpa server</span></span><button class="sw" role="switch" data-k="contoh" aria-label="Selalu pakai data contoh"></button></div>
             </div>
+            <div class="sech"><h2 class="t2">Tentang</h2></div>
+            <div class="grup">
+                <div class="baris"><span class="g"><span class="hl">Sumber data IHSG</span><span class="sub">Yahoo Finance lewat yfinance</span></span></div>
+            </div>
+            </div>
+            <div>
             <div id="bagian-broker">
                 <div class="sech"><h2 class="t2">Data broker</h2></div>
                 <form class="kartu" id="kunci-broker" autocomplete="off">
@@ -47,10 +52,9 @@
                     <p class="foot" style="padding:8px 4px 0">Dibaca dari halaman web kanal, tanpa login. Hanya kanal publik.</p>
                 </div>
             </div>
-            <div class="sech"><h2 class="t2">Tentang</h2></div>
-            <div class="grup">
-                <div class="baris"><span class="g"><span class="hl">Sumber data IHSG</span><span class="sub">Yahoo Finance lewat yfinance</span></span></div>
             </div>
+            </div>
+        
         </div>
     </main>
     <script src="js/ui.js"></script>
