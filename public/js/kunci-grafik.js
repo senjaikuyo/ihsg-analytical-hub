@@ -1,7 +1,7 @@
 /* Laptop: grafik TradingView menelan roda mouse untuk zoom, sehingga kolomnya tidak bisa digulir.
    Lapisan bening menutupi grafik sampai diklik, dan terpasang lagi saat kursor keluar. */
 (() => {
-    const kartu = document.querySelector('.ikut-gulir .kartu-tv');
+    const kartu = document.querySelector('.dua-panel .kartu-tv');
     if (!kartu) return;
     const tutup = document.createElement('button');
     tutup.type = 'button';
