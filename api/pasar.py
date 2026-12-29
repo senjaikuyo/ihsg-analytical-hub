@@ -14,7 +14,7 @@ import yfinance as yf
 from flask import Blueprint, jsonify, request
 
 from api.saham import KODE, cache
-from core_engine import broker, kanal_publik, riwayat, sebutan
+from core_engine import alasan, broker, kanal_publik, riwayat, sebutan
 from core_engine.ringkas import tambal
 from core_engine.rumus import SalahRumus, susun
 
@@ -198,7 +198,15 @@ def rute_sebutan():
     pesan, keterangan = sebutan.pesan_telegram()
     publik = kanal_publik.semua_pesan()
     teks = pesan + publik + [(b["sumber"], f"{b['judul']} {b['ringkas']}") for b in kabar]
-    return jsonify({"saham": sebutan.hitung(teks, daftar), "pesan_telegram": len(pesan), "pesan_publik": len(publik),
+    tentang = {}
+    for b in kabar:
+        for kode in sebutan.kode_dalam(f"{b['judul']} {b['ringkas']}", daftar):
+            tentang.setdefault(kode, []).append(b)
+    saham = [alasan.nilai(s, data["saham"][s["kode"]][1], tentang.get(s["kode"], []))
+             for s in sebutan.hitung(teks, daftar, batas=80)]
+    # Yang lolos: jenis alasan terbanyak dulu, lalu paling sering disebut.
+    lolos = sorted((s for s in saham if s["lolos"]), key=lambda s: (-len(s["alasan"]), -s["jumlah"]))[:20]
+    return jsonify({"saham": saham[:20], "lolos": lolos, "harga_per": data["tanggal"], "pesan_telegram": len(pesan), "pesan_publik": len(publik),
                     "berita": len(kabar), "telegram": keterangan})
 
 

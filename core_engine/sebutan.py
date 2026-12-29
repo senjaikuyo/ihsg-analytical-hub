@@ -11,6 +11,8 @@ from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from core_engine import alasan
+
 AKAR = Path(__file__).resolve().parent.parent
 SESI = AKAR / ".data" / "telegram"
 KANAL = AKAR / ".data" / "telegram_kanal.json"
@@ -19,7 +21,10 @@ KANAL = AKAR / ".data" / "telegram_kanal.json"
 KATA = {"BANK", "DATA", "CITY", "GOLD", "FILM", "NAIK", "BUKA", "SAME", "HOPE", "LIFE", "BEST", "CARE",
         "FOOD", "GOOD", "HOME", "LAND", "MARK", "OPEN", "SOFT", "MAIN", "JAYA", "BOSS", "PLAN", "SAFE",
         "TRUE", "WOOD", "ZONE", "ASLI", "BIKE", "CASH", "DEAL", "EAST", "FAST", "FUND", "GAIN", "HALO",
-        "IDEA", "KING", "LUCK", "MINE", "NICE", "PEAK", "POOL", "PURE", "REAL", "RISE", "STAR", "TECH"}
+        "IDEA", "KING", "LUCK", "MINE", "NICE", "PEAK", "POOL", "PURE", "REAL", "RISE", "STAR", "TECH",
+        "AGAR", "AKSI", "AMAN", "ANDA", "AREA", "AUTO", "BACA", "BAIK", "BELI", "BUAT", "CHIP", "CITA", "COAL",
+        "COCO", "COIN", "CUAN", "DAYA", "EMAS", "ENAK", "HOKI", "IKAN", "KOIN", "KOTA", "LINK", "LIVE", "MARI",
+        "MINA", "PADA", "POLA", "SATU", "SINI", "TOOL", "UANG"}
 POLA = re.compile(r"([$#(]?)\b([A-Z]{4})\b")
 
 
@@ -84,7 +89,11 @@ def hitung(teks_bersumber, daftar, batas=20):
                 terpakai.add(nama)
             if len(kutipan) == 2:
                 break
-        hasil.append({"kode": k, "jumlah": n, "topik": [t for t, _ in topik.most_common(2)], "kutipan": kutipan,
+        # Nada hanya dibaca dari pesan yang membahas sedikit saham; daftar panjang tidak bicara soal satu saham.
+        khusus = [teks for banyak, _, teks in sebutan[k] if banyak <= 3]
+        suara = Counter(alasan.nada(teks) for teks in khusus)
+        hasil.append({"positif": suara[1], "negatif": suara[-1],
+                      "waspada": any(alasan.WASPADA.search(teks) for teks in khusus), "kode": k, "jumlah": n, "topik": [t for t, _ in topik.most_common(2)], "kutipan": kutipan,
                       "sumber": [{"nama": s, "jumlah": m} for s, m in sumber[k].most_common()]})
     return hasil
 
