@@ -6,7 +6,7 @@ import pandas as pd
 import yfinance as yf
 from flask import Blueprint, jsonify, request
 
-from core_engine import riwayat
+from core_engine import riwayat, sumber_tv
 from core_engine.ringkas import stochastic
 from core_engine.strategy import analyze_strategy
 from core_engine.ringkas import ringkas, unduh_harian
@@ -38,6 +38,8 @@ def tabel(df, peta, tahun=4):
 
 
 def detail(kode):
+    if sumber_tv.aktif():
+        return sumber_tv.detail(kode)
     t = yf.Ticker(f"{kode}.JK")
     info = t.info
     if not info.get("longName"):
@@ -94,9 +96,13 @@ def rute_harga():
     kode = tuple(sorted({k for k in request.args.get("kode", "").upper().split(",") if KODE.match(k)}))[:50]
     if not kode:
         return jsonify({})
+    def harian():
+        if not sumber_tv.aktif():
+            return unduh_harian(kode)
+        data = riwayat.baca()  # sudah diperbarui sinkron tiap 5 menit
+        return {k: data["saham"][k][1] for k in kode if data and k in data["saham"] and len(data["saham"][k][1]) >= 2}
     try:
-        return jsonify(cache(("harga", kode), 110,
-                             lambda: {k: ringkas(df) for k, df in unduh_harian(kode).items()}))
+        return jsonify(cache(("harga", kode), 110, lambda: {k: ringkas(df) for k, df in harian().items()}))
     except Exception as e:
         print(f"harga: {e}")
         return jsonify({"pesan": "Gagal mengambil harga"}), 502

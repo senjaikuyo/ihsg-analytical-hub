@@ -14,6 +14,7 @@ import yfinance as yf
 from flask import Blueprint, jsonify, request
 
 from api.saham import KODE, cache
+from core_engine import sumber_tv
 from core_engine import alasan, broker, kanal_publik, riwayat, sebutan
 from core_engine.ringkas import tambal
 from core_engine.rumus import SalahRumus, susun
@@ -45,6 +46,8 @@ def gagal(pesan, status=502):
 
 
 def global_():
+    if sumber_tv.aktif():
+        return sumber_tv.indeks_dunia(INDEKS)
     data = yf.download([s for s, _, _ in INDEKS], period="2mo", interval="1d", group_by="ticker",
                        auto_adjust=False, progress=False)
     bingkai = tambal(data, [s for s, _, _ in INDEKS])
@@ -248,6 +251,8 @@ EMITEN = Path(__file__).resolve().parent.parent / ".data" / "saham-id" / "data" 
 
 def jadwal_saham(kode):
     """Tanggal dividen dan laporan keuangan menurut Yahoo."""
+    if sumber_tv.aktif():
+        return sumber_tv.jadwal(kode)
     k = yf.Ticker(f"{kode}.JK").calendar or {}
     hasil = []
     for kunci, jenis in (("Ex-Dividend Date", "Ex-dividen"), ("Dividend Date", "Pembayaran dividen")):

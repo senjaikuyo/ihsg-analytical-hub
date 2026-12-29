@@ -17,6 +17,7 @@ REPO = "https://github.com/risan/saham-id.git"
 SALINAN = AKAR / ".data" / "saham-id"
 HASIL = AKAR / "public" / "data" / "asing.js"
 RENTANG = (1, 5, 20)
+FOLDER = ("data/idx/prices", "data/indices", "data/financials", "data/corporate-actions/dividends")
 
 
 def git(*argumen, di=None):
@@ -28,8 +29,9 @@ def unduh():
     if not (SALINAN / ".git").exists():
         SALINAN.parent.mkdir(parents=True, exist_ok=True)
         git("clone", "-q", "--depth", "1", "--filter=blob:none", "--sparse", REPO, str(SALINAN))
-        git("sparse-checkout", "set", "data/idx/prices", di=SALINAN)
+        git("sparse-checkout", "set", *FOLDER, di=SALINAN)
     else:
+        git("sparse-checkout", "set", *FOLDER, di=SALINAN)
         git("fetch", "-q", "--depth", "1", "origin", di=SALINAN)
         git("reset", "-q", "--hard", "FETCH_HEAD", di=SALINAN)
 

@@ -9,7 +9,7 @@ services:
     restart: unless-stopped
     user: "1000:1000"
     ports: ["127.0.0.1:8010:8010"]
-    environment: {LOGIN_WAJIB: "1", TZ: Asia/Jakarta, HOME: /tmp}
+    environment: {LOGIN_WAJIB: "1", SUMBER_HARGA: tradingview, TZ: Asia/Jakarta, HOME: /tmp}
     volumes:
       - ../.env:/app/.env
       - ../.data:/app/.data

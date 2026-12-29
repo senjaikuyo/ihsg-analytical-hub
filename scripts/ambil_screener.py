@@ -14,7 +14,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from core_engine import riwayat  # noqa: E402
+from core_engine import riwayat, sumber_tv  # noqa: E402
 from core_engine.ringkas import ringkas, unduh_harian  # noqa: E402
 from core_engine.tulis import tulis_aman  # noqa: E402
 from scripts.ambil_asing import AKAR, SALINAN, baca, unduh  # noqa: E402
@@ -41,6 +41,9 @@ def perbarui(penuh=True):
     emiten = daftar_emiten()
     kode = sorted(emiten)
     lama = riwayat.baca()
+    if sumber_tv.aktif():
+        mentah = dari_tradingview(kode, lama, penuh)
+        return simpan(emiten, lama, mentah, penuh)
     penuh = penuh or lama is None
     mentah = {} if penuh else {k: df for k, (_, df) in lama["saham"].items()}
     masuk = 0
@@ -58,6 +61,28 @@ def perbarui(penuh=True):
     if masuk < len(kode) // 2:
         raise RuntimeError(f"Yahoo hanya memberi {masuk} dari {len(kode)} saham; data lama dibiarkan.")
 
+    simpan(emiten, lama, mentah, penuh)
+
+
+def dari_tradingview(kode, lama, penuh):
+    """Riwayat tersimpan ditambah candle hari ini. penuh: sekalian tambal hari yang bolong."""
+    if lama is None:
+        raise RuntimeError("Riwayat belum ada. Salin .data/harian.pkl dari laptop.")
+    hari_ini = sumber_tv.candle_hari_ini()
+    if len(hari_ini) < len(kode) // 2:
+        raise RuntimeError(f"TradingView hanya memberi {len(hari_ini)} dari {len(kode)} saham; data lama dibiarkan.")
+    mentah = {}
+    for k, (_, df) in lama["saham"].items():
+        if penuh:
+            df = sumber_tv.tambal_riwayat(df, k)
+        if k in hari_ini:
+            df = sumber_tv.sisipkan(df, dict([hari_ini[k]]))
+        mentah[k] = df
+    return mentah
+
+
+def simpan(emiten, lama, mentah, penuh):
+    """Hitung indikator dari riwayat, lalu tulis riwayat dan screener.js."""
     sekarang = datetime.now(WIB)
     akhir = {k: df.index[-1].strftime("%Y-%m-%d") for k, df in mentah.items() if k in emiten}
     hitung = Counter(akhir.values())

@@ -6,7 +6,10 @@ def fetch_ihsg_data():
     """
     Mengambil data harian dan 5-menit IHSG untuk kalkulasi indikator
     """
+    from core_engine import riwayat, sumber_tv
     try:
+        if sumber_tv.aktif():
+            return sumber_tv.ihsg(riwayat.baca()["saham"])
         # Menarik data harian selama 3 bulan
         daily_df = yf.download('^JKSE', period='3mo', interval='1d', progress=False)
         

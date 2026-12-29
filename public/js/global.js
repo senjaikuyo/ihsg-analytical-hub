@@ -1,4 +1,4 @@
-/* Halaman Global: indeks dunia dari Yahoo Finance. */
+/* Halaman Global: indeks dunia. */
 const WILAYAH = ['Semua', 'Asia', 'Amerika', 'Eropa'];
 let wilayah = 'Semua', data = [];
 
