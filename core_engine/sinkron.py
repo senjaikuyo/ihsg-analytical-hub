@@ -48,17 +48,18 @@ def putaran(asing_terakhir):
 
 
 def jalan():
-    asing_terakhir = None
+    asing_terakhir, gagal = None, 0
     catat()
     while True:
         jeda = 60
         try:
             asing_terakhir = putaran(asing_terakhir)
-            keadaan["galat"] = None
+            keadaan["galat"], gagal = None, 0
         except Exception as e:  # jaringan dan sumber luar bisa gagal; dicoba lagi
             print(f"sinkron: {e}", flush=True)
             keadaan["galat"] = str(e)
-            jeda = 300
+            gagal += 1  # 5, 10, 20, 40, lalu 60 menit: sumber yang menolak tidak diberondong
+            jeda = min(300 * 2 ** (gagal - 1), 3600)
         time.sleep(jeda)
 
 
