@@ -314,5 +314,12 @@ pre.rumus{white-space:pre-wrap;font:13px/20px ui-monospace,Consolas,monospace;ma
 .tambah>*{margin-top:0!important}
 
 @media (max-width:359px){.tabbar a span{font-size:9.5px}}
-/* Laptop: kolom pendek mengikuti gulir dengan luncuran halus (js/ikut-gulir.js). */
-@media (min-width:1024px){.ikut-gulir>.kolom>div{transition:transform .45s cubic-bezier(.22,.61,.36,1)}}
+/* Laptop: kolom tengah menempel di layar saat kolom kanan digulir, dan bisa digulir sendiri. */
+.kunci-grafik,.petunjuk-grafik{display:none}
+@media (min-width:1024px){
+  .ikut-gulir>.kolom>div:first-child{position:sticky;top:12px;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--isian) transparent}
+  .ikut-gulir .kartu-tv{position:relative}
+  .kunci-grafik{display:block;position:absolute;inset:0;width:100%;background:transparent;border:0;cursor:pointer}
+  .kunci-grafik[hidden]{display:none}
+  .petunjuk-grafik{display:block;padding:6px 4px 0}
+}
