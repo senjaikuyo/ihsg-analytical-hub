@@ -1,26 +1,26 @@
-/* Satu-satunya tempat warna ditulis (token desain JALA). */
+/* Satu-satunya tempat warna ditulis. Gelap (bawaan): hitam netral, hijau, merah. */
 :root{
-  --latar:#F5F8FA;--permukaan:#FFFFFF;--isian:#E6EDF1;--isian2:#D8E3E9;
-  --tinta:#0E2A3D;--tinta2:#48606F;--garis:rgba(18,59,93,.13);
-  --utama:#087E8B;--di-utama:#FFFFFF;--utama-tinta:#06636D;--utama-lembut:#DCEFF0;
-  --navy:#123B5D;--di-navy:#FFFFFF;
-  --kuning:#F4A340;--kuning-lembut:#FCEFD9;--kuning-tinta:#7E4500;
-  --merah:#B3261E;--merah-lembut:#FBE7E5;--hijau:#0D6647;--hijau-lembut:#DFF1E9;--logo:#20B2AA;
-  --kaca:rgba(255,255,255,.89);--kaca-tepi:rgba(255,255,255,.95);--kaca-rendah:rgba(255,255,255,.45);
-  --lembar:rgba(245,248,250,.95);--pil:#DCEFF0;--bayangan:rgba(14,42,61,.16);--tirai:rgba(5,20,30,.34);
-  --jempol:#FFFFFF;--bingkai:rgba(18,59,93,.10);
+  --latar:#F2F2F7;--permukaan:#FFFFFF;--isian:#E9E9ED;--isian2:#D9D9DF;
+  --tinta:#161618;--tinta2:#5C5C62;--garis:rgba(0,0,0,.11);--bingkai:rgba(0,0,0,.06);
+  --utama:#008A56;--di-utama:#FFFFFF;--utama-tinta:#00714A;--utama-lembut:#DDF2E8;
+  --navy:#1C1C1E;--di-navy:#FFFFFF;
+  --kuning:#F0A63C;--kuning-lembut:#FCEFD9;--kuning-tinta:#7E4500;
+  --merah:#C4262E;--merah-lembut:#FBE5E6;--hijau:#00714A;--hijau-lembut:#DDF2E8;--logo:#00AB6B;
+  --kaca:rgba(255,255,255,.78);--kaca-tepi:rgba(255,255,255,.95);--kaca-rendah:rgba(255,255,255,.5);
+  --lembar:rgba(242,242,247,.94);--pil:rgba(0,0,0,.07);--bayangan:rgba(0,0,0,.14);--tirai:rgba(0,0,0,.4);
+  --jempol:#FFFFFF;
   color-scheme:light;
 }
 :root[data-tema=gelap]{
-  --latar:#121212;--permukaan:#1B1B1B;--isian:#262626;--isian2:#383838;
-  --tinta:#EDEDED;--tinta2:#9B9B9B;--garis:#2C2C2C;--bingkai:#2C2C2C;
+  --latar:#121212;--permukaan:#1C1C1C;--isian:#272727;--isian2:#3A3A3A;
+  --tinta:#EDEDED;--tinta2:#9E9E9E;--garis:rgba(255,255,255,.09);--bingkai:rgba(255,255,255,.07);
   --utama:#00AB6B;--di-utama:#03150E;--utama-tinta:#1FC585;--utama-lembut:#0F2A20;
   --navy:#EDEDED;--di-navy:#121212;
   --kuning-lembut:#33270F;--kuning-tinta:#F3BF5F;
   --merah:#F15B60;--merah-lembut:#35191B;--hijau:#1FC585;--hijau-lembut:#0F2A20;--logo:#00AB6B;
-  --kaca:#171717;--kaca-tepi:transparent;--kaca-rendah:transparent;
-  --lembar:#1B1B1B;--pil:#0F2A20;--bayangan:rgba(0,0,0,.35);
-  --jempol:#383838;
+  --kaca:rgba(36,36,36,.76);--kaca-tepi:rgba(255,255,255,.16);--kaca-rendah:rgba(255,255,255,.05);
+  --lembar:rgba(28,28,28,.94);--pil:rgba(255,255,255,.11);--bayangan:rgba(0,0,0,.45);
+  --jempol:#45454A;
   color-scheme:dark;
 }
 :root[data-solid=ya]{--kaca:var(--permukaan);--lembar:var(--latar)}

@@ -10,6 +10,7 @@ const IKON = {
     bintang: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
     lonceng: '<path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 1.5h-15zM10 21h4"/>',
     tutup: '<path d="M6 6l12 12M18 6L6 18"/>',
+    analisis: '<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.500 9H15z"/>',
     lanjut: '<path d="M9 5l7 7-7 7"/>'
 };
 const ikon = nama => `<svg class="ik" viewBox="0 0 24 24" aria-hidden="true">${IKON[nama]}</svg>`;
@@ -36,17 +37,16 @@ const MENU = [
     { id: 'kalkulator', file: 'kalkulator.html', nama: 'Kalkulator' }
 ];
 const PASAR = ['index', 'asing', 'global', 'bonds', 'news'];
+const ANALISIS = ['ringkasan', 'sektor', 'pola', 'kalender', 'kalkulator'];
+/* Menu utama sengaja pendek; halaman lain jadi tab di dalam Pasar dan Analisis. */
+const UTAMA = [['index', 'index.html', 'pasar', 'Pasar'], ['screener', 'screener.html', 'saring', 'Screener'], ['pantauan', 'pantauan.html', 'bintang', 'Pantauan'], ['charts', 'charts.html', 'grafik', 'Grafik'], ['ringkasan', 'ringkasan.html', 'analisis', 'Analisis']];
 
 function pasangKerangka() {
     const id = document.body.dataset.page;
-    const induk = id === 'saham' ? 'screener' : ['ringkasan', 'sektor', 'pola', 'kalender', 'kalkulator'].includes(id) ? 'index' : id;
+    const induk = id === 'saham' ? 'screener' : PASAR.includes(id) ? 'index' : ANALISIS.includes(id) ? 'ringkasan' : id;
     const aktif = cocok => (cocok ? ' aria-current="page"' : '');
-    const kini = id === 'saham' ? 'screener' : id;
-    const tautan = k => { const m = MENU.find(x => x.id === k); return `<a href="${m.file}"${aktif(k === kini)}>${m.nama}</a>`; };
-    const samping = [['', ['index', 'screener', 'pantauan', 'charts']], ['Analisis', ['ringkasan', 'sektor', 'pola', 'kalender', 'kalkulator']], ['Pasar lain', ['asing', 'global', 'bonds', 'news']], ['', ['settings']]]
-        .map(([judulKelompok, isi]) => (judulKelompok ? `<p>${judulKelompok}</p>` : '') + isi.map(tautan).join('')).join('');
     const judul = document.body.dataset.judul;
-    const tab = [['index', 'index.html', 'pasar', 'Pasar'], ['screener', 'screener.html', 'saring', 'Screener'], ['pantauan', 'pantauan.html', 'bintang', 'Pantauan'], ['charts', 'charts.html', 'grafik', 'Grafik'], ['settings', 'settings.html', 'setelan', 'Setelan']];
+    const menu = UTAMA.map(([t, file, ik, nama]) => `<a href="${file}"${aktif(t === induk)}>${ikon(ik)}<span>${nama}</span></a>`).join('');
 
     document.body.insertAdjacentHTML('afterbegin', `
         <div class="pudar"></div>
@@ -54,18 +54,19 @@ function pasangKerangka() {
             <a class="merek" href="index.html" aria-label="IHSG Hub, ke halaman Pasar">
                 <svg viewBox="0 0 34 22" aria-hidden="true"><path class="m1" d="M1 20h32"/><path class="m2" d="M3 15l8-6 7 4 11-9"/><circle class="m3" cx="29" cy="4" r="3.6"/></svg>IHSG Hub</a>
             <span class="judulpil kaca" aria-hidden="true">${judul}</span>
-            <nav class="atasnav" aria-label="Menu utama">${samping}</nav>
-            <button class="bulat kaca tekan" id="muat-ulang" aria-label="Muat ulang data" hidden>${ikon('muat')}</button>
-        </header>`);
-    document.body.insertAdjacentHTML('beforeend', `
-        <nav class="tabbar kaca" aria-label="Menu utama">${tab.map(([t, file, ik, nama]) =>
-            `<a href="${file}"${aktif(t === induk || (t === 'index' && PASAR.includes(id)))}>${ikon(ik)}<span>${nama}</span></a>`).join('')}</nav>`);
+            <div class="alat">
+                <button class="bulat kaca tekan" id="muat-ulang" aria-label="Muat ulang data" hidden>${ikon('muat')}</button>
+                <a class="bulat kaca tekan gerigi" href="settings.html" aria-label="Setelan"${aktif(id === 'settings')}>${ikon('setelan')}</a>
+            </div>
+        </header>
+        <aside class="samping kaca"><nav aria-label="Menu utama">${menu}<a href="settings.html"${aktif(id === 'settings')}>${ikon('setelan')}<span>Setelan</span></a></nav></aside>`);
+    document.body.insertAdjacentHTML('beforeend', `<nav class="tabbar kaca" aria-label="Menu utama">${menu}</nav>`);
 
-    if (PASAR.includes(id)) {
-        $('.halaman').insertAdjacentHTML('afterbegin', `<nav class="seg pasar kaca" aria-label="Jenis pasar">${PASAR.map(p => {
-            const m = MENU.find(x => x.id === p);
-            return `<a href="${m.file}"${aktif(p === id)}>${p === 'index' ? 'IHSG' : m.nama}</a>`;
-        }).join('')}</nav>`);
+    const kelompok = PASAR.includes(id) ? PASAR : ANALISIS.includes(id) ? ANALISIS : null;
+    if (kelompok) {
+        const singkat = { index: 'IHSG', sektor: 'Sektor', pola: 'Pola', kalkulator: 'Hitung' };
+        $('.halaman').insertAdjacentHTML('afterbegin', `<nav class="seg ${kelompok === PASAR ? 'pasar' : 'jenis'} kaca" aria-label="${kelompok === PASAR ? 'Jenis pasar' : 'Jenis analisis'}">${kelompok.map(p =>
+            `<a href="${MENU.find(x => x.id === p).file}"${aktif(p === id)}>${singkat[p] || MENU.find(x => x.id === p).nama}</a>`).join('')}</nav>`);
     }
     const gulir = () => {
         document.body.classList.toggle('gulir', scrollY > 4);

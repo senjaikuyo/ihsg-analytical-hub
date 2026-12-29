@@ -25,7 +25,7 @@ Di Windows cukup klik dua kali `jalankan-hp.bat`.
 - Detail saham: grafik, fundamental, net asing, bandarmologi (perlu API key arjum.com, diisi di Setelan).
 - Pantauan: daftar saham, peringatan, dan portofolio (tersimpan per perangkat).
 - Grafik, Global, Obligasi, Berita.
-- Ringkasan harian, peta sektor, pola candle, kalender emiten, dan kalkulator posisi (dibuka dari halaman Pasar).
+- Ringkasan harian, peta sektor, pola candle, kalender emiten, dan kalkulator posisi (dibuka dari menu Analisis).
 
 ## Paling sering disebut (Telegram)
 

@@ -1,6 +1,6 @@
 /* Dimuat di <head> supaya tema terpasang sebelum halaman digambar. */
 const Setelan = (() => {
-    const bawaan = { tema: 'sistem', solid: false, otomatis: true, contoh: false };
+    const bawaan = { tema: 'gelap', solid: false, otomatis: true, contoh: false };
     let simpanan = {};
     try { simpanan = JSON.parse(localStorage.getItem('setelan')) || {}; } catch (e) { /* penyimpanan diblokir */ }
     const nilai = Object.assign({}, bawaan, simpanan);
