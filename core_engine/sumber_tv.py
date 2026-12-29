@@ -115,7 +115,7 @@ def detail(kode):
         "laba_rugi": [{"tahun": int(b["period_end"][:4]), "pendapatan": angka(b["revenue"]), "laba": angka(b["net_profit"])} for b in tahunan],
         "neraca": [{"tahun": int(b["period_end"][:4]), "aset": angka(b.get("total_assets")), "ekuitas": angka(b.get("total_equity")),
                     "utang": angka(b.get("total_liabilities"))} for b in tahunan],
-        "dividen": [{"tanggal": b["date"], "per_saham": float(b.get("amount") or b.get("dividend") or 0)}
+        "dividen": [{"tanggal": b["ex_date"], "per_saham": float(b["amount"] or 0)}
                     for b in baca_csv(IDX / "corporate-actions" / "dividends" / f"{kode}.csv")[-6:]][::-1],
     }
 
