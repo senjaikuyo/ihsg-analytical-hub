@@ -24,13 +24,12 @@ _salah = {}  # ip -> waktu percobaan gagal
 HALAMAN = """<!doctype html><html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Masuk | IHSG Hub</title>
 <link rel="stylesheet" href="/css/theme.css"><link rel="stylesheet" href="/css/style.css"><script src="/js/tema.js"></script></head>
-<body><main style="max-width:360px;margin:0 auto;padding:18vh 16px 32px">
-<h1 class="lt" style="margin-bottom:16px">IHSG Hub</h1>
-<form class="kartu" method="post" action="/masuk" style="display:flex;flex-direction:column;gap:12px">
+<body><main style="position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;padding:16px;overflow:auto">
+<form class="kartu" method="post" action="/masuk" aria-label="Masuk" style="display:flex;flex-direction:column;gap:12px;width:100%;max-width:340px;margin:0">
 <input class="cari" name="nama" placeholder="Nama pengguna" aria-label="Nama pengguna" autocomplete="username" autocapitalize="none" required autofocus>
 <input class="cari" name="sandi" type="password" placeholder="Kata sandi" aria-label="Kata sandi" autocomplete="current-password" required>
 <button class="tombol tekan">Masuk</button></form>
-<p class="sub turun" role="alert" style="padding:12px 4px 0">{pesan}</p></main></body></html>"""
+<p class="sub turun" role="alert" style="margin:0;text-align:center">{pesan}</p></main></body></html>"""
 
 
 def nilai(nama):
