@@ -104,7 +104,7 @@ def ringkas(baris, pasar):
     return {"n": len(r), "menang": round(float((r > 0).mean() * 100), 1), "rata": round(float(r.mean()), 2),
             "median": round(float(np.median(r)), 2), "pf": round(float(untung / rugi), 2) if rugi else None,
             "tahun": {int(k): round(float(v), 2) for k, v in tahun.items()},
-            "lebih": round(float(lebih.mean()), 2), "lebih_tahun": {int(k): round(float(v), 2) for k, v in lebih_tahun.items()}}
+            "lebih": round(float(lebih.mean()), 2), "p_lebih": round(float((lebih > 0).mean() * 100), 1), "lebih_tahun": {int(k): round(float(v), 2) for k, v in lebih_tahun.items()}}
 
 
 def nilai(s):

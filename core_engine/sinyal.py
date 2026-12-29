@@ -36,6 +36,8 @@ def _keluar_death_cross(s, k):
 
 # masuk: 'tutup' = beli di harga penutupan (sesi pre-closing), 'buka' = pembukaan besok.
 STRATEGI = {
+    "asing20": {"nama": "Asing akumulasi 20 hari", "aturan": "Net beli asing 20 hari minimal 5% dari nilai transaksi dan hari ini asing beli bersih; beli pembukaan besok, jual penutupan hari ke-20",
+                "masuk": "buka", "keluar": "tutup", "tahan": 20, "sumber": "data asing BEI; versi 20 hari dari Asing akumulasi"},
     "rsi2_asing": {"nama": "RSI 2 + asing beli", "aturan": "RSI(2) di bawah 10, harga di atas rata-rata 200 hari, dan net asing 5 hari positif; beli di penutupan, jual saat tutup di atas rata-rata 5 hari, paling lama 10 hari",
                    "masuk": "tutup", "keluar": _keluar_di_atas_sma5, "tahan": 10, "sumber": "Larry Connors, ditambah saringan asing"},
     "rsi2": {"nama": "RSI 2 jenuh jual", "aturan": "RSI(2) di bawah 10 dan harga di atas rata-rata 200 hari; beli di penutupan, jual saat tutup di atas rata-rata 5 hari, paling lama 10 hari",
@@ -165,7 +167,6 @@ def hitung(df, asing=None, dengan_pola=True, dengan_skor=True, asing_terakhir=Fa
     s["rsi2"] = _rsi_wilder(c, 2)
     s["ibs"] = ((c - l) / rng).where(rng > 0)
     s["ubah"] = (c / c.shift() - 1) * 100
-    s["rsi2"] = s["rsi2"]
     atas200 = c > s["sma200"]
     sig = {
         "rsi2": (s["rsi2"] < 10) & atas200,
@@ -182,10 +183,14 @@ def hitung(df, asing=None, dengan_pola=True, dengan_skor=True, asing_terakhir=Fa
         if asing_terakhir:  # data asing terbit sesudah bursa tutup: hari ini pakai angka terakhir yang ada
             net5, nilai5, a = net5.ffill(limit=2), nilai5.ffill(limit=2), a.ffill(limit=2)
         s["asing5"] = net5 / nilai5
+        net20, nilai20 = a["net"].rolling(20).sum(), a["nilai"].rolling(20).sum()
+        if asing_terakhir:
+            net20, nilai20 = net20.ffill(limit=2), nilai20.ffill(limit=2)
+        sig["asing20"] = (net20 / nilai20 >= 0.05) & (a["net"] > 0)
         sig["asing"] = (s["asing5"] >= 0.10) & (a["net"] > 0)
         sig["rsi2_asing"] = sig["rsi2"] & (s["asing5"] > 0)
     else:
-        sig["asing"] = sig["rsi2_asing"] = pd.Series(False, index=df.index)
+        sig["asing"] = sig["rsi2_asing"] = sig["asing20"] = pd.Series(False, index=df.index)
     if dengan_skor:
         from scripts.uji_balik import skor  # rumus skor yang sama dengan aplikasi
         nilai_skor = skor(df)

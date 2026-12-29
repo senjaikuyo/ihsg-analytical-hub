@@ -64,4 +64,4 @@ Tiap transaksi juga dibandingkan dengan rata-rata pasar yang dibeli dan dijual d
 Hasil: `docs/uji-strategi.md` dan `public/js/uji.js` (dipakai halaman Saham, Pola, dan Ringkasan).
 
 Hasil 2024 sampai 2026: tidak ada yang untung bersih setelah biaya di pasar yang sedang turun. Yang konsisten mengalahkan
-pasar tiap tahun hanya Asing akumulasi, RSI 2 + asing beli, dan RSI 2. Pola candle tidak lebih baik dari beli acak.
+pasar tiap tahun hanya Asing akumulasi 20 hari, Asing akumulasi, RSI 2 + asing beli, dan RSI 2 (tampil di atas kartu Skor strategi dengan peluangnya). Pola candle tidak lebih baik dari beli acak.

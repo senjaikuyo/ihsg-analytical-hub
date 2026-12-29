@@ -196,7 +196,7 @@ const NAMA_POLA = {
     harami_turun: 'Harami turun', evening_star: 'Evening star', tiga_gagak: 'Three black crows'
 };
 const NAMA_STRATEGI = {
-    asing: 'Asing akumulasi', rsi2_asing: 'RSI 2 + asing beli', rsi2: 'RSI 2 jenuh jual', bsjp: 'BSJP skor Kuat', nr7: 'NR7 dalam tren naik',
+    asing20: 'Asing akumulasi 20 hari', asing: 'Asing akumulasi', rsi2_asing: 'RSI 2 + asing beli', rsi2: 'RSI 2 jenuh jual', bsjp: 'BSJP skor Kuat', nr7: 'NR7 dalam tren naik',
     donchian: 'Tembus tertinggi 20 hari', ibs: 'IBS rendah', tinggi52: 'Tembus tertinggi 52 minggu', golden: 'Golden cross 20/50',
     pantul: 'Pantulan setelah anjlok'
 };
@@ -220,9 +220,23 @@ function ringkasUji(h, arahPola = 1) {
     const [teks, kelas] = vonis(h, arahPola);
     const tahun = Object.entries(h.tahun).map(([t, v]) => `${t}: ${pct(v)}`).join(', ');
     return `<div class="uji"><span class="label ${kelas}">${esc(teks)}</span>
-        <div class="uji-angka"><div><b class="num">${angka(h.menang, 0)}%</b><span>menang</span></div>
+        <div class="uji-angka"><div><b class="num">${angka(h.menang, 0)}%</b><span>peluang untung</span></div>
         <div><b class="num ${arah(h.rata)}">${pct(h.rata)}</b><span>rata-rata per transaksi, setelah biaya</span></div>
         <div><b class="num ${arah(h.lebih)}">${pct(h.lebih)}</b><span>dibanding pasar</span></div>
+        <div><b class="num">${angka(h.p_lebih ?? 0, 0)}%</b><span>peluang lebih baik dari pasar</span></div>
         <div><b class="num">${angka(h.n, 0)}</b><span>transaksi diuji</span></div></div>
         <p class="foot">Per tahun setelah biaya: ${tahun}.</p></div>`;
+}
+
+/* Strategi unggulan: mengalahkan pasar rata-rata 0,3% lebih dan unggul di setiap tahun uji. */
+const unggulan = () => Object.keys(NAMA_STRATEGI).filter(k => uji(k) && uji(k).n >= 100 && uji(k).lebih > 0.3
+    && Object.values(uji(k).lebih_tahun).every(v => v > 0)).sort((a, b) => uji(b).lebih - uji(a).lebih);
+function kartuUnggulan(k, aktif) {
+    const h = uji(k), nyala = aktif.includes(k);
+    return `<article class="kartu skor">
+        <div class="skor-atas"><h3 class="hl">${NAMA_STRATEGI[k]}</h3><span class="label ${nyala ? 'naik' : ''}">${nyala ? 'Sinyal hari ini' : 'Belum ada sinyal'}</span></div>
+        <div class="peluang"><p><b class="besar num">${angka(h.menang, 0)}%</b><span>peluang untung</span></p>
+            <p><b class="besar num">${angka(h.p_lebih, 0)}%</b><span>peluang lebih baik dari pasar</span></p></div>
+        <p class="sub">Rata-rata <b class="${arah(h.lebih)}">${pct(h.lebih)}</b> dibanding pasar per transaksi, ${angka(h.n, 0)} transaksi diuji. ${esc(UJI.aturan?.[k] || '')}.</p>
+        <details class="alasan uji-skor"><summary>Hasil uji balik lengkap</summary>${ringkasUji(h)}</details></article>`;
 }

@@ -39,7 +39,8 @@ fetch(`/api/v1/saham/${kode}/skor`).then(r => (r.ok ? r.json() : null)).then(d =
             ? `<span class="hl">%K ${angka(x.k, 1)} ${arahStoch(x.arah_k)}</span><span class="foot">%D ${angka(x.d, 1)} ${arahStoch(x.arah_d)}</span>`
             : '<span class="sub">data belum cukup</span>'}</span></div>`;
     }).join('');
-    $('#skor').innerHTML = STRATEGI.map(([k, nama]) => kartuSkor(nama, d[k], k)).join('');
+    $('#skor').innerHTML = (window.UJI ? unggulan().map(k => kartuUnggulan(k, d.sinyal || [])).join('') : '')
+        + STRATEGI.map(([k, nama]) => kartuSkor(nama, d[k], k)).join('');
     gambarTeruji(d.sinyal || []);
     $('#bagian-skor').hidden = false;
 }).catch(() => {});
@@ -76,7 +77,8 @@ muat();
 /* Strategi hasil riset yang diuji balik di BEI; diurutkan dari yang paling mengalahkan pasar. */
 function gambarTeruji(aktif) {
     if (!window.UJI) return;
-    const urut = Object.keys(NAMA_STRATEGI).filter(k => uji(k)).sort((a, b) => uji(b).lebih - uji(a).lebih);
+    const atas = unggulan();
+    const urut = Object.keys(NAMA_STRATEGI).filter(k => uji(k) && !atas.includes(k)).sort((a, b) => uji(b).lebih - uji(a).lebih);
     $('#teruji').innerHTML = urut.map(k => {
         const h = uji(k), nyala = aktif.includes(k);
         return `<div><div class="baris"><span class="g"><span class="hl">${NAMA_STRATEGI[k]}</span>
