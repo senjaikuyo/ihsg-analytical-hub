@@ -314,10 +314,5 @@ pre.rumus{white-space:pre-wrap;font:13px/20px ui-monospace,Consolas,monospace;ma
 .tambah>*{margin-top:0!important}
 
 @media (max-width:359px){.tabbar a span{font-size:9.5px}}
-/* Laptop: kolom tengah dan kanan digulir sendiri-sendiri, supaya tidak ada ruang kosong di samping kolom yang panjang. */
-@media (min-width:1024px) and (min-height:560px){
-  .halaman.gulir-dua{height:100vh;height:100dvh;display:flex;flex-direction:column;padding-bottom:0}
-  .gulir-dua>*{flex:none}
-  .gulir-dua>.kolom{flex:1;min-height:0;grid-template-rows:minmax(0,1fr);align-items:stretch}
-  .gulir-dua>.kolom>div{overflow-y:auto;overscroll-behavior:contain;min-height:0;padding:0 6px 32px 0;scrollbar-width:thin;scrollbar-color:var(--isian) transparent}
-}
+/* Laptop: kolom pendek mengikuti gulir dengan luncuran halus (js/ikut-gulir.js). */
+@media (min-width:1024px){.ikut-gulir>.kolom>div{transition:transform .45s cubic-bezier(.22,.61,.36,1)}}
