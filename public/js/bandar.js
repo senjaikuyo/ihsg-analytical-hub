@@ -32,7 +32,7 @@
             $('#bandar-ringkas').innerHTML = kotak(beli ? angka(beli, 0) : '-', 'Rata-rata beli bandar') + kotak(jual ? angka(jual, 0) : '-', 'Rata-rata jual bandar')
                 + kotak(status, 'Status') + kotak(rp(d.asing_bersih), 'Net asing');
             el.innerHTML = tabel('Pembeli teratas', d.pembeli, 'naik') + tabel('Penjual teratas', d.penjual, 'turun')
-                + `<div class="baris"><span class="foot">${d.mulai} sampai ${d.akhir}, sumber Indo Premier. Bandar = 3 broker teratas. Angka besar dibulatkan sumbernya.</span></div>`;
+                + `<div class="baris"><span class="foot">${d.mulai} sampai ${d.akhir}, sumber IDX Edge PRO (pihak ketiga). Bandar = 3 broker teratas.${d.cakupan ? ` Total lot sumber ini ${d.cakupan}% dari volume Yahoo.` : ''}</span></div>`;
         } catch (e) {
             if (diminta === hari) kosong(e.message === 'Failed to fetch' ? 'Server data belum tersambung.' : e.message);
         }

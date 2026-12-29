@@ -12,11 +12,13 @@ from flask import jsonify, send_from_directory
 from werkzeug.serving import make_server
 
 from api.index import app
+from api.broker_form import bp as rute_broker
 from api.telegram_form import bp as rute_telegram
 from core_engine import sinkron
 
 PUBLIK = Path(__file__).resolve().parent / "public"
 app.register_blueprint(rute_telegram)
+app.register_blueprint(rute_broker)
 
 
 @app.get("/api/v1/status")

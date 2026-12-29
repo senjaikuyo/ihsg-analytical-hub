@@ -24,6 +24,16 @@
                 <div class="baris"><span class="g"><span class="hl">Segarkan otomatis</span><span class="sub">Setiap 2 menit selama halaman terbuka</span></span><button class="sw" role="switch" data-k="otomatis" aria-label="Segarkan otomatis"></button></div>
                 <div class="baris"><span class="g"><span class="hl">Selalu pakai data contoh</span><span class="sub">Untuk mencoba tampilan tanpa server</span></span><button class="sw" role="switch" data-k="contoh" aria-label="Selalu pakai data contoh"></button></div>
             </div>
+            <div id="bagian-broker">
+                <div class="sech"><h2 class="t2">Data broker</h2></div>
+                <form class="kartu" id="kunci-broker" autocomplete="off">
+                    <p class="sub" id="status-broker" style="margin-bottom:12px">Memeriksa</p>
+                    <label class="isian">API key dari arjum.com<input name="kunci" type="password" required autocomplete="off" placeholder="sk_live_..."></label>
+                    <p class="foot turun" role="alert" id="salah-broker"></p>
+                    <button class="tombol tekan">Simpan</button>
+                    <p class="foot" style="padding-top:8px">Disimpan di laptop dan tidak ditampilkan lagi. Penyedianya pihak ketiga.</p>
+                </form>
+            </div>
             <div id="bagian-telegram">
                 <div class="sech"><h2 class="t2">Telegram</h2></div>
                 <div id="telegram"></div>
@@ -47,5 +57,6 @@
     <script src="js/pantau.js"></script>
     <script src="js/settings.js"></script>
     <script src="js/telegram.js"></script>
+    <script src="js/broker.js"></script>
 </body>
 </html>

@@ -22,7 +22,7 @@ Di Windows cukup klik dua kali `jalankan-hp.bat`.
 
 - Pasar: IHSG, skor strategi, saham naik, turun, dan teramai.
 - Screener: saringan, net asing, rumus bawaan dan buatan sendiri.
-- Detail saham: grafik, fundamental, net asing, bandarmologi (menunggu sumber).
+- Detail saham: grafik, fundamental, net asing, bandarmologi (perlu API key arjum.com, diisi di Setelan).
 - Pantauan: daftar saham, peringatan, dan portofolio (tersimpan per perangkat).
 - Grafik, Global, Obligasi, Berita.
 - Ringkasan harian, peta sektor, pola candle, kalender emiten, dan kalkulator posisi (dibuka dari halaman Pasar).
@@ -54,4 +54,4 @@ Laptop mati atau tidur berarti sinkron berhenti; saat dinyalakan lagi, data lang
 
 Sumber: Yahoo Finance (harga, fundamental), risan/saham-id (daftar emiten, net asing),
 widget TradingView (grafik), imbal hasil obligasi dari TradingView (titik akses tidak resmi,
-bisa berubah), RSS CNBC Indonesia, Antara, Kontan, IDX Channel (berita), Indo Premier (broker summary). Catatan uji sumber ada di `docs/sumber-data.md`.
+bisa berubah), RSS CNBC Indonesia, Antara, Kontan, IDX Channel (berita), IDX Edge PRO di arjum.com (broker summary, pihak ketiga). Catatan uji sumber ada di `docs/sumber-data.md`.

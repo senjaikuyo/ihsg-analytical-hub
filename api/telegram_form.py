@@ -44,6 +44,17 @@ def isian():
     return data
 
 
+def simpan_env(baru):
+    """Ganti atau tambah baris di .env tanpa menyentuh baris lain."""
+    berkas = sebutan.AKAR / ".env"
+    try:
+        lama = berkas.read_text(encoding="utf-8-sig").splitlines()
+    except OSError:
+        lama = []
+    sisa = [b for b in lama if b.split("=", 1)[0].strip() not in baru]
+    berkas.write_text("\n".join([*sisa, *(f"{k}={v}" for k, v in baru.items())]) + "\n", encoding="utf-8")
+
+
 def dengan_klien(kerja):
     """Jalankan kerja(klien) pada sesi Telegram, bergantian dengan pembaca sebutan."""
     kunci = sebutan.kunci_telegram()
@@ -107,13 +118,7 @@ def simpan_kunci():
         raise Tolak("api_id hanya berisi angka.")
     if not re.fullmatch(r"[0-9a-fA-F]{32}", baru["TELEGRAM_API_HASH"]):
         raise Tolak("api_hash harus 32 karakter, angka dan huruf a sampai f.")
-    berkas = sebutan.AKAR / ".env"
-    try:
-        lama = berkas.read_text(encoding="utf-8-sig").splitlines()
-    except OSError:
-        lama = []
-    sisa = [b for b in lama if b.split("=", 1)[0].strip() not in baru]
-    berkas.write_text("\n".join([*sisa, *(f"{k}={v}" for k, v in baru.items())]) + "\n", encoding="utf-8")
+    simpan_env(baru)
     return jsonify({"ok": True})
 
 

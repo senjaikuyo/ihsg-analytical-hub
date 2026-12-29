@@ -164,9 +164,18 @@ def rute_bandar(kode):
     saham = next((s for s in data[1] if s.kode == kode), None) if data else None
     sesi = [t.date() for t in saham.bingkai("D").index[-int(hari):]] if saham else [date.today()]
 
+    if not broker.kunci():  # jangan disimpan di cache, supaya langsung jalan setelah kunci diisi
+        return gagal("Kunci API broker belum diisi. Isi di Setelan.", 503)
+
     def coba():
         try:
-            return {**broker.ambil(kode, sesi[0], sesi[-1]), "mulai": str(sesi[0]), "akhir": str(sesi[-1])}
+            hasil = broker.ambil(kode, sesi[0], sesi[-1])
+            # Cocokkan dengan volume Yahoo pada tanggal yang benar-benar dikirim penyedia.
+            if saham and hasil["mulai"] and hasil["akhir"]:
+                volume = sum(float(v) for t, v in saham.bingkai("D")["Volume"].items()
+                             if hasil["mulai"] <= t.date().isoformat() <= hasil["akhir"])
+                hasil["cakupan"] = round(hasil["total_lembar"] / volume * 100) if volume else None
+            return hasil
         except broker.TidakTersedia as e:
             return {"galat": str(e)}
 
