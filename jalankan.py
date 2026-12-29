@@ -7,6 +7,7 @@ import os
 import socket
 import sys
 import threading
+import time
 from pathlib import Path
 
 from flask import jsonify, send_from_directory
@@ -38,6 +39,21 @@ def halaman(berkas="index.html"):
     return send_from_directory(PUBLIK, berkas)
 
 
+LAMBAT = ["market/analysis", "global", "obligasi", "berita", "sebutan", "pasar/kripto", "pasar/emas"]
+
+
+def hangatkan():
+    """Ambil data yang lambat sebelum ada yang membuka halamannya."""
+    while True:
+        for jalur in LAMBAT:
+            try:
+                with app.test_request_context(f"/api/v1/{jalur}"):
+                    app.dispatch_request()
+            except Exception as e:  # sumber luar gagal tidak boleh mematikan server
+                print(f"hangatkan {jalur}: {type(e).__name__}")
+        time.sleep(240)
+
+
 def ip_wifi():
     """Alamat laptop di jaringan lokal. Tidak ada data yang dikirim."""
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
@@ -51,6 +67,7 @@ if __name__ == "__main__":
     alamat = ["0.0.0.0"] if "0.0.0.0" in sys.argv else dict.fromkeys(["127.0.0.1", *(ip_wifi() if a == "wifi" else a for a in sys.argv[1:])])
     server = [make_server(a, 8010, app, threaded=True) for a in alamat]
     sinkron.mulai()
+    threading.Thread(target=hangatkan, daemon=True).start()
     for s in server:
         threading.Thread(target=s.serve_forever, daemon=True).start()
         print(f"http://{s.host}:8010", flush=True)

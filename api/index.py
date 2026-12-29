@@ -10,7 +10,7 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from core_engine.fetcher import fetch_ihsg_data
 from core_engine.indicators import append_indicators
 from core_engine.strategy import analyze_strategy
-from api.saham import bp as rute_saham
+from api.saham import bp as rute_saham, cache
 from api.pasar import bp as rute_pasar
 
 app = Flask(__name__)
@@ -19,30 +19,24 @@ if os.environ.get("LOGIN_WAJIB") != "1":  # server publik: halaman dan API satu 
 app.register_blueprint(rute_saham)
 app.register_blueprint(rute_pasar)
 
-# Simple memory cache untuk mencegah YFinance IP Banning
-cache = {
-    "timestamp": None,
-    "data": None
-}
 CACHE_TIMEOUT = 120 # detik
 
 @app.route('/api/v1/market/analysis', methods=['GET'])
 def get_analysis():
-    global cache
-    
-    # Cek cache
+    try:
+        return jsonify(cache(("ihsg",), CACHE_TIMEOUT, analisis))
+    except Exception as e:
+        print(f"ihsg: {e}")
+        return jsonify({"meta": {"status": "error", "message": "Gagal mengambil data dari provider"}}), 503
+
+
+def analisis():
     now = datetime.now()
-    if cache['data'] and cache['timestamp']:
-        if (now - cache['timestamp']).total_seconds() < CACHE_TIMEOUT:
-            return jsonify(cache['data'])
-            
     # Ambil data
     daily_df, intraday_df = fetch_ihsg_data()
     
     if daily_df is None or intraday_df is None:
-        return jsonify({
-            "meta": {"status": "error", "message": "Gagal mengambil data dari provider"}
-        }), 503
+        raise RuntimeError("data kosong")
         
     try:
         # Kalkulasi
@@ -104,16 +98,9 @@ def get_analysis():
           }
         }
         
-        # Save to cache
-        cache['data'] = response_payload
-        cache['timestamp'] = now
-        
-        return jsonify(response_payload)
-        
+        return response_payload
     except Exception as e:
-        return jsonify({
-            "meta": {"status": "error", "message": str(e)}
-        }), 500
+        raise RuntimeError(f"hitung IHSG: {e}")
 
 if __name__ == '__main__':
     app.run(debug=True, port=5000)

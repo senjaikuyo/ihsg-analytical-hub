@@ -221,10 +221,14 @@ def rute_bandar_besar(kode):
 
 @bp.get("/api/v1/sebutan")
 def rute_sebutan():
+    if not (riwayat.baca() or {}).get("saham"):
+        return gagal("Daftar saham sedang disiapkan. Coba lagi satu atau dua menit.", 503)
+    return rute_cache("sebutan", 300, sebutan_, "Gagal menghitung saham yang dibicarakan.")
+
+
+def sebutan_():
     data = riwayat.baca() or {}
     daftar = set(data.get("saham", {}))
-    if not daftar:
-        return gagal("Daftar saham sedang disiapkan. Coba lagi satu atau dua menit.", 503)
     batas = (datetime.now(WIB) - timedelta(hours=24)).isoformat()
     try:
         kabar = [b for b in cache(("berita",), 300, berita) if b["waktu"] >= batas]
@@ -242,8 +246,8 @@ def rute_sebutan():
              for s in sebutan.hitung(teks, daftar, batas=80)]
     # Yang lolos: jenis alasan terbanyak dulu, lalu paling sering disebut.
     lolos = sorted((s for s in saham if s["lolos"]), key=lambda s: (-len(s["alasan"]), -s["jumlah"]))[:20]
-    return jsonify({"saham": saham[:20], "lolos": lolos, "harga_per": data["tanggal"], "pesan_telegram": len(pesan), "pesan_publik": len(publik),
-                    "berita": len(kabar), "telegram": keterangan})
+    return {"saham": saham[:20], "lolos": lolos, "harga_per": data["tanggal"], "pesan_telegram": len(pesan), "pesan_publik": len(publik),
+            "berita": len(kabar), "telegram": keterangan}
 
 
 EMITEN = Path(__file__).resolve().parent.parent / ".data" / "saham-id" / "data" / "idx" / "stocks.csv"

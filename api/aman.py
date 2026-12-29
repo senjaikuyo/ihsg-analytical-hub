@@ -1,4 +1,5 @@
 """Pengaman server: batas permintaan per alamat, tolak kiriman dari situs lain, dan header keamanan."""
+import gzip
 import time
 from collections import defaultdict, deque
 
@@ -38,7 +39,30 @@ def terlalu_sering(ip, jalur, kini=None):
     return False
 
 
+TEKS = {"text/html", "text/css", "text/javascript", "application/javascript", "application/json", "image/svg+xml"}
+
+
+def ringankan(r):
+    """Kompres teks, dan biarkan browser menyimpan CSS/JS sebentar (data tetap dicek tiap kali)."""
+    if r.status_code in (200, 304) and request.path.endswith((".css", ".js")) and not request.path.startswith("/data/"):
+        r.headers["Cache-Control"] = "private, max-age=300, stale-while-revalidate=86400"
+    if (r.status_code != 200 or r.mimetype not in TEKS or "Content-Encoding" in r.headers
+            or "gzip" not in request.accept_encodings):
+        return r
+    r.direct_passthrough = False
+    isi = r.get_data()
+    if len(isi) > 1000:
+        r.set_data(gzip.compress(isi, 5))
+        r.headers["Content-Encoding"] = "gzip"
+        r.vary.add("Accept-Encoding")
+        tanda, _ = r.get_etag()
+        if tanda:
+            r.set_etag(tanda, weak=True)
+    return r
+
+
 def pasang(app):
+    app.after_request(ringankan)
     """Dipanggil sebelum masuk.pasang, supaya batas berlaku juga bagi yang belum login."""
     app.config["MAX_CONTENT_LENGTH"] = 64 * 1024
     WSGIRequestHandler.version_string = lambda self: "web"  # jangan beri tahu versi server

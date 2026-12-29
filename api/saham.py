@@ -1,5 +1,6 @@
 """Rute data per saham: detail perusahaan dan harga untuk pantauan."""
 import re
+import threading
 import time
 
 import pandas as pd
@@ -14,15 +15,34 @@ from core_engine.ringkas import ringkas, unduh_harian
 bp = Blueprint("saham", __name__)
 KODE = re.compile(r"^[A-Z0-9]{4,6}$")
 _cache = {}
+_menyegarkan = set()
+BASI = 3600  # simpanan yang lewat umur masih dipakai selama ini sambil diambil ulang di belakang
 
 
 def cache(kunci, umur, buat):
     simpanan = _cache.get(kunci)
-    if simpanan and time.time() - simpanan[0] < umur:
+    usia = time.time() - simpanan[0] if simpanan else None
+    if usia is not None and usia < umur:
         return simpanan[1]
-    nilai = buat()
-    _cache[kunci] = (time.time(), nilai)
-    return nilai
+
+    def ambil():
+        nilai = buat()
+        _cache[kunci] = (time.time(), nilai)
+        return nilai
+    if usia is None or usia >= umur + BASI:
+        return ambil()
+    if kunci not in _menyegarkan:
+        _menyegarkan.add(kunci)
+
+        def segarkan():
+            try:
+                ambil()
+            except Exception as e:  # sumber luar gagal: pakai simpanan lama dulu
+                print(f"segarkan {kunci[0]}: {type(e).__name__}")
+            finally:
+                _menyegarkan.discard(kunci)
+        threading.Thread(target=segarkan, daemon=True).start()
+    return simpanan[1]
 
 
 def angka(x):

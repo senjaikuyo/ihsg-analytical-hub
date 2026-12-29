@@ -14,5 +14,9 @@ function grafikTradingView(el, simbol, gagal) {
         });
         el.appendChild(s);
     };
-    gambar();
+    new IntersectionObserver((e, p) => {
+        if (!e.some(x => x.isIntersecting)) return;
+        p.disconnect();
+        (window.requestIdleCallback || setTimeout)(gambar, { timeout: 1500 });
+    }, { rootMargin: '200px' }).observe(el);
 }
