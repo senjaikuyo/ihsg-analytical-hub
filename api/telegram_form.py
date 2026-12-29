@@ -56,6 +56,7 @@ def simpan_env(baru):
         lama = []
     sisa = [b for b in lama if b.split("=", 1)[0].strip() not in baru]
     berkas.write_text("\n".join([*sisa, *(f"{k}={v}" for k, v in baru.items())]) + "\n", encoding="utf-8")
+    berkas.chmod(0o600)
 
 
 def dengan_klien(kerja):

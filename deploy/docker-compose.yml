@@ -18,4 +18,10 @@ services:
     mem_limit: 1200m
     memswap_limit: 2400m
     oom_score_adj: 500
+    # Wadah tanpa hak tambahan: bila app dibobol, sulit merembet ke VPS atau layanan lain.
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    tmpfs: ["/tmp"]
+    pids_limit: 200
     logging: {driver: json-file, options: {max-size: 5m, max-file: "3"}}

@@ -14,7 +14,8 @@ from api.saham import bp as rute_saham
 from api.pasar import bp as rute_pasar
 
 app = Flask(__name__)
-CORS(app)  # Buka CORS agar frontend HTML murni bisa hit API
+if os.environ.get("LOGIN_WAJIB") != "1":  # server publik: halaman dan API satu alamat, tidak perlu CORS
+    CORS(app)  # Buka CORS agar frontend HTML murni bisa hit API
 app.register_blueprint(rute_saham)
 app.register_blueprint(rute_pasar)
 
