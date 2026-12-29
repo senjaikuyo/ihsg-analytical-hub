@@ -45,7 +45,7 @@ menampilkan topik dan kutipan pendek dari pesan atau berita yang menyebutnya.
 
 Selama `jalankan.py` menyala:
 
-- harga dan screener disinkron tiap 10 menit pada jam bursa (Yahoo sendiri tertunda 10 menit untuk BEI),
+- harga dan screener disinkron tiap 5 menit pada jam bursa (Yahoo sendiri tertunda 10 menit untuk BEI),
   lalu diambil penuh sekali setelah 16.30;
 - net asing diperiksa tiap 3 jam (sumbernya harian);
 - Global, Obligasi, dan Berita dimuat ulang sendiri.

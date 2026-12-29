@@ -14,10 +14,11 @@
         $('#ringkasan').hidden = !semua;
         if (!semua) return;
         const naik = semua.filter(x => x.persen > 0).length, turun = semua.filter(x => x.persen < 0).length;
+        const jam = SCREENER.diperbarui ? SCREENER.diperbarui.slice(11, 16).replace(':', '.') : '-';
         $('#lebar').innerHTML = `<div><b class="num naik">${naik}</b><span>Saham naik</span></div><div><b class="num turun">${turun}</b><span>Saham turun</span></div>
-            <div><b class="num">${semua.length - naik - turun}</b><span>Tetap</span></div><div><b class="num">${tanggalPendek(SCREENER.tanggal)}</b><span>Data sesi</span></div>`;
+            <div><b class="num">${semua.length - naik - turun}</b><span>Tetap</span></div><div><b class="num">${jam}</b><span>Diambil ${tanggalPendek(SCREENER.tanggal)}, tertunda sekitar 10 menit</span></div>`;
         $('#pilih-daftar').innerHTML = Object.entries(DAFTAR).map(([k, [nama]]) => `<button class="chip tekan" data-daftar="${k}" aria-pressed="${k === pilih}">${nama}</button>`).join('');
-        $('#teratas').innerHTML = DAFTAR[pilih][1](semua).slice(0, 5).map(s => `<a class="baris" href="saham.html?kode=${s.kode}">
+        $('#teratas').innerHTML = DAFTAR[pilih][1](semua).slice(0, 8).map(s => `<a class="baris" href="saham.html?kode=${s.kode}">
             <span class="g"><span class="hl">${s.kode}</span><span class="sub potong">${esc(s.nama)}</span></span>
             <span class="r num"><span class="hl">${angka(s.harga, 0)}</span><span class="foot ${arah(s.persen)}">${bertanda(s.persen)}%</span></span></a>`).join('');
     }

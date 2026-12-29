@@ -7,7 +7,7 @@ from core_engine import riwayat
 from scripts import ambil_asing
 from scripts.ambil_screener import WIB, perbarui
 
-JEDA_BURSA = timedelta(minutes=10)
+JEDA_BURSA = timedelta(minutes=5)
 JEDA_ASING = timedelta(hours=3)
 
 keadaan = {"diperbarui": None, "tanggal": None, "asing": None, "galat": None}
