@@ -40,3 +40,14 @@ jadi bisa berhenti kapan saja. Datanya akhir hari.
 | RSS CNBC Indonesia, Antara, Kontan, IDX Channel | Jalan |
 | RSS market.bisnis.com | HTTP 403 Cloudflare, tidak dipakai |
 | Yahoo setelah tengah malam | Harga tutup hari terakhir `.JK` kosong di data harian; diisi dari data per jam |
+
+## Uji 29 Des 2026, jam bursa (11.29 sampai 11.33 WIB)
+
+| Sumber | Hasil |
+|---|---|
+| IPOT `data-brokersummary.php` untuk BBCA (28 dan 29 Des, 3 kali tiap tanggal) | **Gagal**: tidak ada jawaban sampai batas waktu 15 detik |
+| IPOT halaman yang sama, batas waktu 30 detik | **Gagal**: 0 byte diterima |
+| `indopremier.com` halaman depan, saat yang sama | HTTP 200 |
+
+Kali ini bukan HTTP 502 seperti sebelumnya, tetapi permintaan tetap tidak dijawab. Jam bursa tidak
+mengubah hasil. Broker summary masih belum tersedia.
