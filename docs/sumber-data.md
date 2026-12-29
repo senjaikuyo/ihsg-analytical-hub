@@ -51,3 +51,13 @@ jadi bisa berhenti kapan saja. Datanya akhir hari.
 
 Kali ini bukan HTTP 502 seperti sebelumnya, tetapi permintaan tetap tidak dijawab. Jam bursa tidak
 mengubah hasil. Broker summary masih belum tersedia.
+
+## IDX Edge PRO (arjum.com), uji 29 Des 2026 dengan kunci pemilik app
+
+| Uji | Hasil |
+|---|---|
+| Broker summary BBCA 1, 5, 20 sesi | Jalan, data sampai 28 Des |
+| Total lembar semua broker vs volume Yahoo dan risan/saham-id | Sama (100%) |
+| Net asing (`flow=F`) vs beli dikurangi jual asing risan/saham-id, 18 sampai 23 Des | Selaras: selisih sekitar 2% atau kurang setelah dikali harga tutup |
+
+Pihak ketiga tanpa keterangan sumber data. Kuota gratis 1.000 per hari; satu tampilan broker memakai 2.
