@@ -17,7 +17,7 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.security import check_password_hash
 
 ENV = Path(__file__).resolve().parent.parent / ".env"
-BEBAS = {"/masuk", "/pilih", "/css/theme.css", "/css/style.css", "/js/tema.js"}
+BEBAS = {"/masuk", "/css/theme.css", "/css/style.css", "/js/tema.js"}
 BATAS, JENDELA = 5, 600  # salah 5 kali: tunggu 10 menit
 _salah = {}  # ip -> waktu percobaan gagal
 
@@ -25,21 +25,11 @@ HALAMAN = """<!doctype html><html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Masuk | IHSG Hub</title>
 <link rel="stylesheet" href="/css/theme.css"><link rel="stylesheet" href="/css/style.css"><script src="/js/tema.js"></script></head>
 <body><main style="position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;padding:16px;overflow:auto">
-<form class="kartu" method="post" action="/masuk?pasar={pasar}" aria-label="Masuk" style="display:flex;flex-direction:column;gap:12px;width:100%;max-width:340px;margin:0">
+<form class="kartu" method="post" action="/masuk" aria-label="Masuk" style="display:flex;flex-direction:column;gap:12px;width:100%;max-width:340px;margin:0">
 <input class="cari" name="nama" placeholder="Nama pengguna" aria-label="Nama pengguna" autocomplete="username" autocapitalize="none" required autofocus>
 <input class="cari" name="sandi" type="password" placeholder="Kata sandi" aria-label="Kata sandi" autocomplete="current-password" required>
 <button class="tombol tekan">Masuk</button></form>
 <p class="sub turun" role="alert" style="margin:0;text-align:center">{pesan}</p></main></body></html>"""
-
-
-TUJUAN = {"saham": "/", "kripto": "/pasar.html?jenis=kripto", "emas": "/pasar.html?jenis=emas"}
-PILIHAN = [("saham", "Saham", "Bursa Efek Indonesia"), ("kripto", "Kripto", "Bitcoin dan koin besar"), ("emas", "Emas", "XAUUSD")]
-
-PILIH = """<!doctype html><html lang="id"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Pilih pasar | IHSG Hub</title>
-<link rel="stylesheet" href="/css/theme.css"><link rel="stylesheet" href="/css/style.css"><script src="/js/tema.js"></script></head>
-<body><main style="position:fixed;inset:0;display:flex;justify-content:center;align-items:center;padding:16px;overflow:auto">
-<nav class="grup" aria-label="Pilih pasar" style="width:100%;max-width:340px">{isi}</nav></main></body></html>"""
 
 
 def nilai(nama):
@@ -80,20 +70,12 @@ def pasang(app):
             return None
         if request.path.startswith("/api/"):
             return jsonify({"status": "error", "message": "Masuk dulu."}), 401
-        return redirect("/pilih")
-
-    @app.get("/pilih")
-    def pilih():
-        isi = "".join(f'<a class="baris" href="/masuk?pasar={k}"><span class="g"><span class="hl">{n}</span><span class="sub">{s}</span></span></a>'
-                      for k, n, s in PILIHAN)
-        return PILIH.replace("{isi}", isi)
+        return redirect("/masuk")
 
     @app.route("/masuk", methods=["GET", "POST"])
     def masuk():
-        pasar = request.args.get("pasar")
-        pasar = pasar if pasar in TUJUAN else "saham"  # hanya tujuan yang dikenal
-        if not aktif() or (request.method == "GET" and session.get("sidik") == _sidik()):
-            return redirect(TUJUAN[pasar])
+        if not aktif():
+            return redirect("/")
         pesan = ""
         if request.method == "POST":
             ip, kini = request.remote_addr, time.time()
@@ -108,10 +90,10 @@ def pasang(app):
                     session.clear()
                     session.permanent = True
                     session["sidik"] = _sidik()
-                    return redirect(TUJUAN[pasar])
+                    return redirect("/")
                 gagal.append(kini)
                 pesan = "Nama atau kata sandi salah."
-        return HALAMAN.replace("{pasar}", pasar).replace("{pesan}", html.escape(pesan)), 200, {"Cache-Control": "no-store"}
+        return HALAMAN.replace("{pesan}", html.escape(pesan)), 200, {"Cache-Control": "no-store"}
 
     @app.get("/api/v1/akun")
     def akun():
@@ -120,4 +102,4 @@ def pasang(app):
     @app.post("/keluar")
     def keluar():
         session.clear()
-        return redirect("/pilih")
+        return redirect("/masuk")

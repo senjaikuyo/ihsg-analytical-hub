@@ -57,11 +57,11 @@ function pasangKerangka() {
             <span class="judulpil kaca" aria-hidden="true">${judul}</span>
             <div class="alat">
                 <button class="bulat kaca tekan" id="muat-ulang" aria-label="Muat ulang data" hidden>${ikon('muat')}</button>
-                <a class="bulat kaca tekan gerigi" href="/pilih" aria-label="Ganti pasar">${ikon('ganti')}</a>
+                <button class="bulat kaca tekan" data-ganti aria-label="Ganti pasar">${ikon('ganti')}</button>
                 <a class="bulat kaca tekan gerigi" href="settings.html" aria-label="Setelan"${aktif(id === 'settings')}>${ikon('setelan')}</a>
             </div>
         </header>
-        <aside class="samping kaca"><nav aria-label="Menu utama">${menu}<a href="settings.html"${aktif(id === 'settings')}>${ikon('setelan')}<span>Setelan</span></a><a href="/pilih">${ikon('ganti')}<span>Ganti pasar</span></a></nav></aside>`);
+        <aside class="samping kaca"><nav aria-label="Menu utama">${menu}<a href="settings.html"${aktif(id === 'settings')}>${ikon('setelan')}<span>Setelan</span></a><button type="button" data-ganti>${ikon('ganti')}<span>Ganti pasar</span></button></nav></aside>`);
     document.body.insertAdjacentHTML('beforeend', `<nav class="tabbar kaca" aria-label="Menu utama">${menu}</nav>`);
 
     const kelompok = PASAR.includes(id) ? PASAR : ANALISIS.includes(id) ? ANALISIS : null;
@@ -70,12 +70,51 @@ function pasangKerangka() {
         $('.halaman').insertAdjacentHTML('afterbegin', `<nav class="seg ${kelompok === PASAR ? 'pasar' : 'jenis'} kaca" aria-label="${kelompok === PASAR ? 'Jenis pasar' : 'Jenis analisis'}">${kelompok.map(p =>
             `<a href="${MENU.find(x => x.id === p).file}"${aktif(p === id)}>${singkat[p] || MENU.find(x => x.id === p).nama}</a>`).join('')}</nav>`);
     }
+    pasangGantiPasar(judul);
     const gulir = () => {
         document.body.classList.toggle('gulir', scrollY > 4);
         document.body.classList.toggle('lewat', scrollY > 110);
     };
     addEventListener('scroll', gulir, { passive: true });
     gulir();
+}
+
+/* Ganti pasar: pilihan muncul di atas halaman, isinya berganti di tempat tanpa pindah halaman. */
+const PASAR_LAIN = [['saham', 'Saham', 'Bursa Efek Indonesia'], ['kripto', 'Kripto', 'Bitcoin dan koin besar'], ['emas', 'Emas', 'XAUUSD']];
+let pasarAktif = 'saham';
+const muatSkrip = src => new Promise((jadi, gagal) => {
+    const s = document.createElement('script');
+    Object.assign(s, { src, onload: jadi, onerror: () => { s.remove(); gagal(); } });
+    document.body.append(s);
+});
+
+function pasangGantiPasar(judul) {
+    document.body.insertAdjacentHTML('beforeend', '<dialog class="ganti-pasar" aria-label="Ganti pasar"><div class="grup"></div></dialog>');
+    const kotak = $('.ganti-pasar');
+    let siap = null;
+    const ganti = async nama => {
+        if (nama !== 'saham') {
+            siap = siap || muatSkrip('js/uji-pasar.js').then(() => muatSkrip('js/pasar-lain.js'));
+            try { await siap; } catch { siap = null; return; }
+        }
+        pasarAktif = nama;
+        document.body.classList.toggle('pasar-aktif', nama !== 'saham');
+        $('.judulpil').textContent = nama === 'saham' ? judul : PASAR_LAIN.find(p => p[0] === nama)[1];
+        if (nama !== 'saham') window.pasarLain(nama);
+        scrollTo(0, 0);
+    };
+    document.addEventListener('click', e => {
+        if (e.target.closest('[data-ganti]')) {
+            kotak.firstChild.innerHTML = PASAR_LAIN.map(([k, n, s]) => `<button class="baris" data-pasar="${k}" aria-pressed="${k === pasarAktif}">
+                <span class="g"><span class="hl">${n}</span><span class="sub">${s}</span></span></button>`).join('');
+            kotak.showModal();
+        }
+    });
+    kotak.addEventListener('click', e => {
+        const b = e.target.closest('[data-pasar]');
+        if (b || e.target === kotak) kotak.close();
+        if (b) ganti(b.dataset.pasar);
+    });
 }
 
 const tanggalPendek = t => new Date(`${t}T00:00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
