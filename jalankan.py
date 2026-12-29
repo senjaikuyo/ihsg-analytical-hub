@@ -44,6 +44,7 @@ LAMBAT = ["market/analysis", "global", "obligasi", "berita", "sebutan", "pasar/k
 
 def hangatkan():
     """Ambil data yang lambat sebelum ada yang membuka halamannya."""
+    time.sleep(90)  # biarkan sinkron awal selesai dulu; berbarengan membuat memori server penuh
     while True:
         for jalur in LAMBAT:
             try:
