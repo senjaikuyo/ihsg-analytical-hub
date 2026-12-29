@@ -1,0 +1,21 @@
+# Jalankan dari folder deploy: docker compose up -d --build
+# App hanya terbuka di 127.0.0.1:8010; dari luar lewat Caddy (HTTPS).
+name: ihsg-hub
+services:
+  app:
+    build: {context: .., dockerfile: deploy/Dockerfile}
+    image: ihsg-hub
+    container_name: ihsg_hub
+    restart: unless-stopped
+    user: "1000:1000"
+    ports: ["127.0.0.1:8010:8010"]
+    environment: {LOGIN_WAJIB: "1", TZ: Asia/Jakarta, HOME: /tmp}
+    volumes:
+      - ../.env:/app/.env
+      - ../.data:/app/.data
+      - ../public/data:/app/public/data
+    # Dibatasi supaya layanan lain di VPS yang sama tidak kehabisan memori.
+    mem_limit: 1200m
+    memswap_limit: 2400m
+    oom_score_adj: 500
+    logging: {driver: json-file, options: {max-size: 5m, max-file: "3"}}
