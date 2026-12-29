@@ -162,7 +162,10 @@ def rute_bandar(kode):
         return gagal("Permintaan tidak sah.", 400)
     data = riwayat.muat()
     saham = next((s for s in data[1] if s.kode == kode), None) if data else None
-    sesi = [t.date() for t in saham.bingkai("D").index[-int(hari):]] if saham else [date.today()]
+    # Data broker hari ini baru lengkap setelah bursa tutup; sebelum pukul 18 WIB pakai hari sebelumnya.
+    kini = datetime.now(WIB)
+    batas = kini.date() if kini.hour >= 18 else kini.date() - timedelta(days=1)
+    sesi = [t.date() for t in saham.bingkai("D").index if t.date() <= batas][-int(hari):] if saham else [batas]
 
     if not broker.kunci():  # jangan disimpan di cache, supaya langsung jalan setelah kunci diisi
         return gagal("Kunci API broker belum diisi. Isi di Setelan.", 503)
@@ -180,6 +183,36 @@ def rute_bandar(kode):
             return {"galat": str(e)}
 
     hasil = cache(("bandar", kode, hari), 600, coba)
+    return (gagal(hasil["galat"], 503) if "galat" in hasil else jsonify(hasil))
+
+
+@bp.get("/api/v1/bandar-besar/<kode>")
+def rute_bandar_besar(kode):
+    kode = kode.upper()
+    bulan = request.args.get("bulan", "3")
+    if not KODE.match(kode) or bulan not in ("1", "3", "6", "12"):
+        return gagal("Permintaan tidak sah.", 400)
+    if not broker.kunci():
+        return gagal("Kunci API broker belum diisi. Isi di Setelan.", 503)
+    data = riwayat.muat()
+    saham = next((s for s in data[1] if s.kode == kode), None) if data else None
+    akhir = date.today()
+
+    def coba():
+        try:
+            hasil = broker.ambil_besar(kode, akhir - timedelta(days=int(bulan) * 30), akhir)
+        except broker.TidakTersedia as e:
+            return {"galat": str(e)}
+        if saham:
+            harian = saham.bingkai("D")
+            hasil["harga"] = round(float(harian["Close"].iloc[-1]))
+            if hasil["mulai"] and hasil["akhir"]:
+                volume = sum(float(v) for t, v in harian["Volume"].items()
+                             if hasil["mulai"] <= t.date().isoformat() <= hasil["akhir"])
+                hasil["cakupan"] = round(hasil["total_lembar"] / volume * 100) if volume else None
+        return hasil
+
+    hasil = cache(("bandar-besar", kode, bulan), 3600, coba)
     return (gagal(hasil["galat"], 503) if "galat" in hasil else jsonify(hasil))
 
 

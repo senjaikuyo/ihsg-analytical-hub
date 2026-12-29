@@ -27,7 +27,11 @@
                 <div id="bagian-skor" hidden><div class="sech"><h2 class="t2">Stochastic slow (10, 5, 5)</h2></div><div class="grup" id="stoch"></div>
                 <p class="foot" style="padding:12px 4px 0">Naik atau turun dibanding candle sebelumnya. Candle minggu ini bisa masih berjalan.</p><div class="sech"><h2 class="t2">Skor strategi</h2></div><div id="skor"></div>
                 <p class="foot" style="padding:12px 4px 0">Dihitung dari harga penutupan terakhir. Belum diuji balik, bukan saran investasi.</p></div>
-                <div class="sech"><h2 class="t2">Bandarmologi</h2></div>
+                <div class="sech"><h2 class="t2">Rata-rata bandar besar</h2></div>
+                <div class="seg polos" id="besar-bulan" role="group" aria-label="Periode"><button type="button" data-bulan="1" aria-pressed="false">1 bulan</button><button type="button" data-bulan="3" aria-pressed="true">3 bulan</button><button type="button" data-bulan="6" aria-pressed="false">6 bulan</button><button type="button" data-bulan="12" aria-pressed="false">1 tahun</button></div>
+                <section class="kartu fakta" id="besar-ringkas" aria-label="Rata-rata bandar besar"></section>
+                <div class="grup" id="besar"></div>
+                <div class="sech"><h2 class="t2">Broker summary harian</h2></div>
                 <div class="chips" id="bandar-hari" role="group" aria-label="Rentang hari"><button class="chip tekan" data-hari="1" aria-pressed="true">1 hari</button><button class="chip tekan" data-hari="5" aria-pressed="false">5 hari</button><button class="chip tekan" data-hari="20" aria-pressed="false">20 hari</button></div>
                 <section class="kartu fakta" id="bandar-ringkas" aria-label="Ringkasan bandar"></section>
                 <div class="grup" id="bandar"></div>
@@ -45,6 +49,7 @@
     <script src="js/tv.js"></script>
     <script src="js/saham.js"></script>
     <script src="js/bandar.js"></script>
+    <script src="js/bandar-besar.js"></script>
     <script src="js/sinkron.js"></script>
 </body>
 </html>

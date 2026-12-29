@@ -61,3 +61,5 @@ mengubah hasil. Broker summary masih belum tersedia.
 | Net asing (`flow=F`) vs beli dikurangi jual asing risan/saham-id, 18 sampai 23 Des | Selaras: selisih sekitar 2% atau kurang setelah dikali harga tutup |
 
 Pihak ketiga tanpa keterangan sumber data. Kuota gratis 1.000 per hari; satu tampilan broker memakai 2.
+
+Rata-rata bandar besar (29 Des 2026): rentang sampai 1 tahun dilayani; satu tampilan memakai 1 permintaan.

@@ -66,3 +66,34 @@ def ambil(kode, mulai, akhir):
     except TidakTersedia:
         hasil["asing_bersih"] = None
     return hasil
+
+
+def olah_besar(d):
+    """Bandar besar: broker dengan beli bersih (dan jual bersih) terbanyak sepanjang periode.
+
+    rata = harga rata-rata semua pembelian (atau penjualan) broker itu, bukan hanya selisihnya.
+    """
+    daftar = d.get("brokers") or []
+    if not daftar:
+        raise TidakTersedia("Penyedia tidak punya data broker untuk periode ini.")
+    bersih = lambda b: (b.get("bvol") or 0) - (b.get("svol") or 0)
+    total = sum(b.get("bvol") or 0 for b in daftar)
+
+    def sisi(awal, arah):
+        pilih = sorted((b for b in daftar if bersih(b) * arah > 0 and b.get(f"{awal}vol")), key=lambda b: -bersih(b) * arah)[:5]
+        tiga = pilih[:3]
+        lembar = sum(b[f"{awal}vol"] for b in tiga)
+        return {"rata": round(sum(b[f"{awal}val"] for b in tiga) / lembar) if lembar else None,
+                "porsi": round(sum(abs(bersih(b)) for b in tiga) / total * 100, 1) if total else None,
+                "broker": [{"broker": b["broker_code"], "jenis": b.get("broker_name"),
+                            "lot_bersih": round(abs(bersih(b)) / 100),
+                            "rata": round(b[f"{awal}val"] / b[f"{awal}vol"])} for b in pilih]}
+
+    return {"akumulasi": sisi("b", 1), "distribusi": sisi("s", -1), "total_lembar": total,
+            "mulai": d.get("broker_start_date"), "akhir": d.get("broker_end_date")}
+
+
+def ambil_besar(kode, mulai, akhir):
+    """Satu permintaan saja ke penyedia."""
+    return olah_besar(minta(f"broker-summary/{kode}",
+                            {"start_date": mulai.isoformat(), "end_date": akhir.isoformat(), "all_data": "true"}))
