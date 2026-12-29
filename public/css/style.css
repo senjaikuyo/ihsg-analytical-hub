@@ -205,6 +205,10 @@ pre.rumus{white-space:pre-wrap;font:13px/20px ui-monospace,Consolas,monospace;ma
 .alasan p{margin:8px 0;font-size:13.5px;overflow-wrap:anywhere}
 .alasan p a{color:var(--utama-tinta);text-decoration:underline}
 #tambah-publik .cari{text-transform:none}
+.unggul-saham{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 14px}
+.unggul-saham a{display:flex;flex-direction:column;min-width:72px;min-height:44px;padding:6px 10px;border-radius:12px;background:var(--isian)}
+.unggul-saham a b{font-weight:600;line-height:18px}
+.unggul-saham a span{font-size:12px;line-height:16px}
 .peluang{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:10px 0 8px}
 .peluang p{margin:0}
 .peluang b{display:block;font-size:34px;line-height:40px;font-weight:700}
